@@ -7,6 +7,22 @@
   <language>it</language>
   <atom:link href="https://dalerank.github.io/it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Come imbrogliare un po’ la fisica</title>
+    <link>https://dalerank.github.io/it/articles/cheating-physics.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/it/articles/cheating-physics.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>Nel 1994 X-COM permetteva di abbattere un muro, dare fuoco all’edificio e aspettare che il fumo accecasse gli alieni all’interno, e una fisica onesta per tutto questo è ancora oggi troppo costosa. Cos’è la fisica cellulare, il falling sand di Noita e in che ordine percorrere le celle, quanta memoria si mangia la terza dimensione e come un muro sottile vive in una cella spessa, il gas che si sparge da cella a cella, la regola di un elemento per cella di Oxygen Not Included, l’acqua comprimibile e i tre bit di livello dell’acqua di Dwarf Fortress, la temperatura che non serve spostare, il fuoco come stato del materiale, l’aggiornamento parziale e dinamico del mondo e la fisica di Factorio che hanno semplicemente smesso di calcolare. Con esempi interattivi.</description>
+  </item>
+  <item>
+    <title>Quanto costa sapere che un britanno ha cento punti ferita</title>
+    <link>https://dalerank.github.io/it/articles/britton-hit-points.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/it/articles/britton-hit-points.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Prestazioni</category>
+    <description>In un gioco con un paio di migliaia di NPC la struttura dati più affamata di memoria non è una mesh né la navmesh, ma una caratteristica come health = 100. Come un albero di proprietà salvato in un JSON ridotto diventa chiavi hash, array piatto e SoA, perché all’inizio la SoA non ha dato alcuna accelerazione, perché mettere tutto in un solo buffer e buttare via la STL, come comprimere i valori e fondere gli ultimi due buffer, finché 880 byte diventano 64, le allocazioni spariscono e salvataggi, caricamento e snapshot di stato per il multiplayer arrivano quasi gratis. E come la stessa cosa è fatta in Unreal e Unity DOTS.</description>
+  </item>
+  <item>
     <title>Dove altro si può mentire al giocatore</title>
     <link>https://dalerank.github.io/it/articles/lie-to-players.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/it/articles/lie-to-players.html</guid>
@@ -309,22 +325,6 @@
     <pubDate>Tue, 05 May 2026 09:00:00 +0000</pubDate>
     <category>Prestazioni</category>
     <description>Una storia dell&#x27;architettura della memoria delle console dall&#x27;Atari 2600 fino a PS5 e Xbox Series: il conteggio dei cicli e i blank, la condivisione del bus e il DMA, la RDRAM veloce-ma-lenta del N64, il tile renderer del Dreamcast, le tre isole di memoria della PS2, le SPU e il Local Store della PS3, l&#x27;unificazione della memoria sulla PS4 e l&#x27;SSD come nuovo livello della gerarchia di memoria.</description>
-  </item>
-  <item>
-    <title>Come non confondere un sogno, un portfolio e un secondo lavoro</title>
-    <link>https://dalerank.github.io/it/articles/dream-portfolio-second-job.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/it/articles/dream-portfolio-second-job.html</guid>
-    <pubDate>Tue, 28 Apr 2026 09:00:00 +0000</pubDate>
-    <category>Mestiere</category>
-    <description>Sui pet project nel gamedev: perché un progetto «da un paio di serate» si trasforma in anni di vita, in cosa imparare differisce dallo scrivere il proprio motore, perché una piccola libreria sopravvive più spesso di un ambizioso tuttofare, il costo del C++ per i progetti hobbistici e come l&#x27;open source diventa silenziosamente un secondo lavoro.</description>
-  </item>
-  <item>
-    <title>Il name lookup semplice in C++</title>
-    <link>https://dalerank.github.io/it/articles/simple-name-lookup.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/it/articles/simple-name-lookup.html</guid>
-    <pubDate>Wed, 22 Apr 2026 09:00:00 +0000</pubDate>
-    <category>C++</category>
-    <description>Il lookup dei nomi semplice (unqualified) e qualificato in C++: perché un namespace e una variabile locale con lo stesso nome convivono, il nascondimento dei nomi e di interi overload set nell&#x27;ereditarietà, l&#x27;ambiguità dell&#x27;ereditarietà a diamante, la regola dello using-namespace nel qualified lookup e le differenze storiche tra GCC, Clang e MSVC.</description>
   </item>
 </channel>
 </rss>

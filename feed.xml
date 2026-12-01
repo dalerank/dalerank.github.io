@@ -7,6 +7,22 @@
   <language>ru</language>
   <atom:link href="https://dalerank.github.io/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Как немножко обмануть физику</title>
+    <link>https://dalerank.github.io/articles/cheating-physics.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/articles/cheating-physics.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Геймдизайн</category>
+    <description>В 1994 году в X-COM можно было снести стену, поджечь дом и дождаться, пока дым закроет обзор пришельцам внутри, а честная физика для такого до сих пор слишком дорога. Что такое клеточная физика, падающий песок из Noita и в каком порядке обходить ячейки, сколько памяти съедает третье измерение и как тонкая стена живёт в толстой ячейке, газ, который расползается по клеткам, правило одного элемента в Oxygen Not Included, сжимаемая вода и три бита уровней в Dwarf Fortress, температура, которую не надо перемещать, огонь как состояние материала, частичное и динамическое обновление мира и физика Factorio, которую просто перестали считать. С интерактивными примерами.</description>
+  </item>
+  <item>
+    <title>Сколько стоит узнать, что у бриттона сто хитов</title>
+    <link>https://dalerank.github.io/articles/britton-hit-points.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/articles/britton-hit-points.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Производительность</category>
+    <description>В игре на пару тысяч NPC самой прожорливой по памяти структурой оказывается не меш и не навигационная сетка, а характеристика вида health = 100. Как дерево свойств из урезанного JSON превращается в хешированные ключи, плоский массив и SoA, почему SoA поначалу не дало никакого ускорения, зачем складывать всё в один буфер и выкидывать STL, как сжать значения и слить последние два буфера — 880 байт становятся 64, аллокации исчезают, а сейвы, загрузка и снимки состояния для мультиплеера достаются почти бесплатно. И как то же самое устроено в Unreal и Unity DOTS.</description>
+  </item>
+  <item>
     <title>Где еще можно обманывать игрока</title>
     <link>https://dalerank.github.io/articles/lie-to-players.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/articles/lie-to-players.html</guid>
@@ -309,22 +325,6 @@
     <pubDate>Tue, 16 Jun 2026 09:00:00 +0000</pubDate>
     <category>Ненормальное программирование</category>
     <description>Архитектура игрового UI и почему её переписывают из проекта в проект: дерево контролов как Composite, свойства с рефлексией, развязка с игровым кодом через биндинги, шаблоны-прототипы задолго до Unity Prefab, три уровня обработчиков, хит-тест по форме, синхронные сообщения, раскладка и 9-slice, целочисленные координаты, Bridge поверх рендера, стили как CSS, боль локализации, SDF-шрифты и диегетический UI (Dead Space, Doom, Metro). Часть 1.</description>
-  </item>
-  <item>
-    <title>Про «случайных» людей в ИТ</title>
-    <link>https://dalerank.github.io/articles/random-people-in-it.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/articles/random-people-in-it.html</guid>
-    <pubDate>Sun, 14 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Ремесло</category>
-    <description>Ответ на тезис «без профильного образования в IT даже не думай»: история игровой индустрии как история юристов, домохозяек, лётчиков, капельдинеров и экспортёров консервированной фасоли. От Гэри Гайгэкса и D&amp;D до Миямото, Иватани, Роберты Уильямс, Уилла Райта, Кодзимы, Молинье, Миядзаки, Нотча, Эрика Барона и Дэйви Вредена — люди без релевантного опыта, которые построили всё, во что вы играли.</description>
-  </item>
-  <item>
-    <title>Почему советские программисты не сделали GTA</title>
-    <link>https://dalerank.github.io/articles/soviet-gta.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/articles/soviet-gta.html</guid>
-    <pubDate>Wed, 10 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Ремесло</category>
-    <description>Почему страна, проектировавшая «Буран», Ту-160 и атомные ледоколы, не сделала массовую игру уровня Запада: игра как большая инженерная задача, откуда берутся талантливые разработчики, арифметика на пальцах по соцблоку, глобальный «пылесос талантов» Кремниевой долины, обзор постсоветского игродева от «Тетриса» и «Вангеров» до S.T.A.L.K.E.R., Atomic Heart и War Thunder — и почему «русский Unreal» по щелчку не сделать.</description>
   </item>
 </channel>
 </rss>

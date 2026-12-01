@@ -7,6 +7,22 @@
   <language>en</language>
   <atom:link href="https://dalerank.github.io/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>How to Cheat Physics a Little</title>
+    <link>https://dalerank.github.io/en/articles/cheating-physics.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/en/articles/cheating-physics.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>In 1994 X-COM let you knock down a wall, set the building on fire and wait for the smoke to blind the aliens inside, and honest physics for that is still too expensive today. What cellular physics is, Noita’s falling sand and the order in which to walk the cells, how much memory the third dimension eats and how a thin wall lives in a thick cell, gas spreading from cell to cell, Oxygen Not Included’s one-element-per-cell rule, compressible water and Dwarf Fortress’s three bits of water level, temperature that doesn’t need to move, fire as a material state, partial and dynamic world updates, and Factorio’s physics that they simply stopped computing. With interactive examples.</description>
+  </item>
+  <item>
+    <title>What It Costs to Know a Briton Has a Hundred Hit Points</title>
+    <link>https://dalerank.github.io/en/articles/britton-hit-points.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/en/articles/britton-hit-points.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Performance</category>
+    <description>In a game with a couple of thousand NPCs, the most memory-hungry data structure turns out to be not a mesh or the navmesh but a stat like health = 100. How a property tree stored in stripped-down JSON turns into hashed keys, a flat array and SoA, why SoA gave no speed-up at first, why you pack everything into a single buffer and throw out STL, how to compress the values and merge the last two buffers, until 880 bytes become 64, the allocations disappear, and saves, loading and multiplayer state snapshots come almost for free. And how the same thing is done in Unreal and Unity DOTS.</description>
+  </item>
+  <item>
     <title>Where Else You Can Lie to the Player</title>
     <link>https://dalerank.github.io/en/articles/lie-to-players.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/en/articles/lie-to-players.html</guid>
@@ -309,22 +325,6 @@
     <pubDate>Tue, 16 Jun 2026 09:00:00 +0000</pubDate>
     <category>Abnormal programming</category>
     <description>The architecture of a game UI and why it&#x27;s rewritten from project to project: a control tree as Composite, properties with reflection, decoupling from game code via bindings, prototype templates long before Unity Prefab, three handler levels, shape-based hit testing, synchronous messages, layout and 9-slice, integer coordinates, a Bridge over the renderer, styles as CSS, the pain of localization, SDF fonts, and diegetic UI (Dead Space, Doom, Metro). Part 1.</description>
-  </item>
-  <item>
-    <title>On the &quot;random&quot; people in IT</title>
-    <link>https://dalerank.github.io/en/articles/random-people-in-it.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/en/articles/random-people-in-it.html</guid>
-    <pubDate>Sun, 14 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Craft</category>
-    <description>A reply to the claim that &quot;without a relevant degree, don&#x27;t even bother trying to get into IT&quot;: the history of the game industry as a history of lawyers, homemakers, pilots, ushers, and canned-bean exporters. From Gary Gygax and D&amp;D to Miyamoto, Iwatani, Roberta Williams, Will Wright, Kojima, Molyneux, Miyazaki, Notch, Eric Barone, and Davey Wreden — people with no relevant experience who built everything you&#x27;ve played.</description>
-  </item>
-  <item>
-    <title>Why Soviet programmers didn&#x27;t make GTA</title>
-    <link>https://dalerank.github.io/en/articles/soviet-gta.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/en/articles/soviet-gta.html</guid>
-    <pubDate>Wed, 10 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Craft</category>
-    <description>Why the country that designed the Buran, the Tu-160, and nuclear icebreakers never made a Western-level mass-market game: a game as a large engineering task, where talented developers come from, back-of-the-envelope arithmetic for the socialist bloc, Silicon Valley&#x27;s global &quot;talent vacuum cleaner&quot;, a tour of post-Soviet gamedev from Tetris and Vangers to S.T.A.L.K.E.R., Atomic Heart, and War Thunder — and why a &quot;Russian Unreal&quot; can&#x27;t be conjured up on command.</description>
   </item>
 </channel>
 </rss>

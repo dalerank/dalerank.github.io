@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Come imbrogliare un po’ la fisica — dalerank</title>
+<meta name="description" content="La fisica cellulare nei giochi da X-COM a Noita, Oxygen Not Included, Dwarf Fortress e Factorio: falling sand, ordine di aggiornamento delle celle, gas, acqua comprimibile, temperatura, il fuoco come stato del materiale e perché non serve aggiornare tutto il mondo a ogni frame." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/cheating-physics.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/cheating-physics.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/cheating-physics.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/cheating-physics.html" />
+<meta property="og:title" content="Come imbrogliare un po’ la fisica — dalerank" />
+<meta property="og:description" content="La fisica cellulare nei giochi da X-COM a Noita, Oxygen Not Included, Dwarf Fortress e Factorio: falling sand, ordine di aggiornamento delle celle, gas, acqua comprimibile, temperatura, il fuoco come stato del materiale e perché non serve aggiornare tutto il mondo a ogni frame." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/cheating-physics/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/cheating-physics.html">RU</a><i>/</i><a href="../../en/articles/cheating-physics.html">EN</a><i>/</i><a class="on" href="cheating-physics.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-design" href="../topics/game-design.html">Game design</a><h1>Come imbrogliare un po’ la fisica</h1><div class="ameta"><span>1 dicembre 2026</span><span>21 min</span></div></div>
+  <article class="prose">
+    <video class="post-image" src="../../assets/articles/cheating-physics/01.mp4" poster="../../assets/articles/cheating-physics/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Nel 1994 in X-COM si poteva abbattere il muro di un edificio, dare fuoco a quello che c’era dentro e aspettare che il fumo togliesse la visuale agli alieni rintanati all’interno, ho passato molte ore sul primo e sul secondo X-COM e ogni volta mi stupivo di quanto fosse curato il comportamento dei vari oggetti, e il gioco sa sorprendere ancora oggi. Nel 2006 mi capitò sotto gli occhi un Dwarf Fortress appena agli inizi, dove si potevano annegare diverse generazioni di nani progettando male l’impianto idrico della fortezza. Poi è arrivato Noita, che alla profondità maniacale di Dwarf Fortress non ci è arrivato, però lì le proprietà fisiche le hanno date praticamente a ogni pixel del mondo di gioco, dopodiché il numero di modi per uccidere per sbaglio il proprio personaggio ha smesso di essere misurabile.</p>
+    <p>I giochi si prestano male a modellare processi fisici complessi, perché questi processi hanno la tendenza a divorare tutte le risorse e tutto il tempo che gli si concede, e farsi prendere dalla scrittura di roba inutile è facilissimo. Inutile dal punto di vista del mondo di gioco, se la vedranno in meno del 10% degli eventi di gioco, per questo gli sviluppatori cercano di «hackerare» rappresentazioni relativamente semplici del mondo di gioco, e il comportamento «complesso» che il giocatore osserva lo ottengono dall’interazione di singoli elementi dentro una piccola area.</p>
+    <p>Per parecchio tempo la fisica nei giochi si è ridotta ad alcuni oggetti ai quali era «permesso» muoversi per il mondo, mentre a tutti gli altri si chiedeva di stare fermi e fare la parte del mondo stesso, e questo si chiama «clay world/mondo d’argilla». Con l’arrivo dei motori fisici gli oggetti hanno imparato a cadere, a scontrarsi tra loro, a rotolare giù per le scale o a volare nella stratosfera quando provi a chiudere una porta, ma con l’acqua, il fuoco, il fumo e tutte le altre cose a cui è difficile dare un modello poligonale e una matrice di trasformazione le cose andavano peggio.</p>
+    <hr />
+    <p>L’acqua di solito era un poligono orizzontale con una texture animata, il fuoco si faceva e si fa ancora con un certo numero di sprite che salgono verso l’alto, e il fumo si distingueva dal fuoco soprattutto per il colore di quegli stessi sprite. All’occorrenza si poteva alzare il livello dell’acqua e trasferire il fuoco su un oggetto vicino, se il level designer aveva previsto questa possibilità e non si era dimenticato di piazzare il trigger corrispondente. A causa di queste scelte di design la stanza stessa poteva tranquillamente prendere fuoco indipendentemente da cosa fosse costruita e dal fatto che tra la fonte del fuoco e la stanza ci fosse qualcosa di non infiammabile.</p>
+    <p>Il fuoco scriptato nel complesso sembra un bug, ma per la maggior parte dei giochi basta e avanza, e al giocatore che passa di corsa davanti a una casa in fiamme non interessa granché come si propaghi il fuoco all’interno. Però tutte le pezze degli script saltano fuori molto in fretta se al giocatore «all’improvviso» viene permesso di aprire la porta, allagare la casa, smontare un muro, scavare una buca sotto la casa e vedere cosa succede. Ed ecco che il numero di script necessari comincia a superare di un bel po’ il numero di persone disposte a scriverli e testarli, e nello studio compare la posizione di «technical environment designer», odiata da tanti, perché il lavoro è noioso e darlo in pasto a un’IA non si può, visto che si perde lo «human touch».</p>
+    <p>Stremati dagli script, i designer vanno dai programmatori e chiedono un modello universale che permetta all’acqua di scorrere verso il basso, al fuoco di propagarsi verso l’alto o lungo i materiali infiammabili e al fumo di riempire le stanze senza che il designer debba mettere mano a ogni singolo oggetto e materiale. Anche i programmatori sono gente pigra e invece di scrivere un modello di simulazione completo (perché è difficile, vedi il punto all’inizio) prendono gli automi cellulari (cellular automata, CA), che non sono proprio gli automi cellulari su cui i matematici scrivono le tesi di dottorato, ma sono automi cellulari nel senso proprio del termine, come vedremo più avanti, ed è così che nel gioco fa irruzione la fisica cellulare.</p>
+    <h3>Cos’è la fisica cellulare</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/02.mp4" poster="../../assets/articles/cheating-physics/02.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se apri un manuale di fluidodinamica (io ho studiato sul Godunov e sul Samarskij), già a pagina cento arrivi alle equazioni di Navier-Stokes, che descrivono il moto di un fluido viscoso, ma per arrivare a quelle equazioni ci siamo già portati dietro tantissima matematica, matematica complicata, che i processori moderni digeriscono a fatica. Si possono prendere queste equazioni di petto, discretizzare lo spazio, organizzare la memorizzazione del campo di velocità, tenere conto di pressione, viscosità e condizioni al contorno, per capire di quanto spostare i poligoni nel calice di champagne che il giocatore ha in mano. Possibilmente facendo in tempo in qualche millisecondo, perché il processore del motore di gioco non è riservato solo allo champagne.</p>
+    <p>Qui si può tirar via in parecchi punti e i programmatori di giochi sono in una posizione privilegiata, perché la maggior parte dei giocatori non ha né la possibilità né una gran voglia di verificare la correttezza dei calcoli. Perché l’acqua venga percepita come acqua le si chiede pochissimo, le basta scendere verso il basso, riempire gli avvallamenti e possibilmente non sparire senza motivi visibili.</p>
+    <p>Se per ottenere questo comportamento cambiamo un po’ le proprietà fisiche dell’acqua, il giocatore non si accorgerà di niente, e se anche se ne accorgerà, dopo un po’ comincerà a sfruttare quelle proprietà per risolvere i problemi di gioco. Lo fa Minecraft, dove con qualche sorgente d’acqua si può mettere in piedi una sorgente infinita, anche se la legge di conservazione della massa al riguardo non ha niente di buono da dire.</p>
+    <p>Per questo, quando si sviluppa la fisica di un gioco, bisogna scegliere tra un comportamento fisicamente corretto e uno «umanamente atteso», e il secondo di solito è molto più economico da calcolare e più facile da spiegare al designer e al giocatore. Qui entrano in scena gli automi cellulari, che permettono, invece di calcolare lo stato dell’intero sistema fisico grande quanto un livello, di descrivere il comportamento di una sua piccola parte e poi vedere cosa succede se queste parti vengono, per così dire, «incollate» tra loro.</p>
+    <h3>Automi cellulari e falling sand</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/03.mp4" poster="../../assets/articles/cheating-physics/03.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Nel caso più semplice un automa cellulare è una griglia in cui ogni cella ha un certo stato. Le regole con cui questo stato cambia dipendono dallo stato delle celle vicine e, come avrete già indovinato, l’esempio più famoso è il «Gioco della vita» di John Conway, dove per memorizzare lo stato di una cella basta un bit. Strutture complesse, capaci di spostarsi sul campo di gioco e di interagire tra loro, nascono da poche regole che stabiliscono a quali condizioni una cella resta viva.</p>
+    <p>Per modellare processi fisici un bit ovviamente non ci basterà, ma se partiamo da un modello bidimensionale in cui ogni cella contiene un certo materiale, un mondo del genere lo si può rappresentare più o meno così:</p>
+<pre style="margin:1.4rem 0"><code>enum class Material : uint8_t {
+    Empty,
+    Sand,
+    Water,
+    Stone,
+    Wood,
+    Steam,
+    Smoke
+};
+
+struct Cell {
+    Material material;
+};
+
+Cell world[1024][1024];</code></pre>
+    <p>Se <code>sizeof(Cell)</code> è pari a un byte, per memorizzare un mondo del genere ci servirà giusto 1 MiB di memoria, e per di più finora non abbiamo né oggetti allocati a parte, né puntatori, né funzioni virtuali né altre cose del genere. In compenso possiamo già aggiungere le regole di comportamento dei materiali, e anche queste possono essere piuttosto semplici:</p>
+<pre style="margin:1.4rem 0"><code>Sabbia:
+    Provare a spostarsi verso il basso.
+    Se sotto è occupato, provare le diagonali.
+
+Acqua:
+    Provare a spostarsi verso il basso.
+    Se sotto è occupato, provare a spostarsi di lato.
+
+Fumo:
+    Provare a spostarsi verso l'alto.
+    Se sopra è occupato, provare a spostarsi di lato.
+
+Pietra:
+    Non fare niente, starsene sdraiata a godersi lo spettacolo di sabbia, acqua e fumo che si agitano</code></pre>
+    <p>Per la sabbia il pezzo di codice corrispondente avrà più o meno questo aspetto:</p>
+<pre style="margin:1.4rem 0"><code>void update_sand(int x, int y)
+{
+    if (try_move(x, y, x, y + 1))
+        return;
+
+    int dx = random_direction();
+
+    if (try_move(x, y, x + dx, y + 1))
+        return;
+
+    try_move(x, y, x - dx, y + 1);
+}</code></pre>
+    <p><code>try_move()</code> controlla se si può spostare il materiale nella cella vicina e, in caso di successo, ne trasferisce il contenuto, e se la cella vicina contiene un materiale mobile meno denso possiamo non limitarci a spostare la sabbia ma scambiare il contenuto delle celle, il che permetterà alla sabbia di depositarsi pian piano sul fondo di uno specchio d’acqua.</p>
+    <p>Se eseguiamo questa funzione per le celle che contengono sabbia, la sabbia comincerà a scivolare giù, a riempire gli avvallamenti e a formare i tipici mucchietti, anche se il nostro modello per ora non ha la minima idea dell’angolo di riposo, del coefficiente di attrito o dell’interazione tra i singoli granelli, ed è un punto molto importante, sfruttato in centinaia di giochi. Lì non c’è nessuna fisica della sabbia, c’è questa regola update_sand().</p>
+    <p>Su principi simili è costruita un’intera famiglia di giochi e simulatori, noti come Falling Sand Games, che si sono diffusi parecchio sotto forma di piccole applicazioni per browser in cui si possono disegnare vari materiali sullo schermo e osservare il risultato delle loro interazioni.</p>
+    <p>La realizzazione forse più famosa di questa idea è Noita, i cui sviluppatori hanno trasformato un simulatore di sabbia che cade in un mondo di gioco completo, aggiungendo il movimento dei personaggi, l’interazione tra materiali e la simulazione di corpi solidi distruttibili. Nel suo talk alla GDC Petri Purho raccontava che buona parte dei problemi tecnici durante lo sviluppo del gioco non era legata tanto alla programmazione, quanto all’invenzione delle regole di movimento dei materiali. L’elaborazione di grandi porzioni del mondo di gioco alla fine l’hanno spostata negli shader e nelle texture dei materiali, perché il processore crollava già su dimensioni di 2k*2k pixel.</p>
+    <h3>In che ordine elaborare le celle</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/04.mp4" poster="../../assets/articles/cheating-physics/04.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Il primo guaio in cui si inciampa implementando un automa cellulare arriva dall’ordine di attraversamento dell’array, che all’improvviso comincia a influenzare le leggi fisiche del mondo, anche se niente del genere ce l’avevamo messo. Supponiamo di avere un array monodimensionale con una particella di sabbia nella prima cella e tutte le altre celle libere, e che elaborando ogni cella proviamo a spostare la sabbia di una posizione verso destra.</p>
+<pre style="margin:1.4rem 0"><code>[S][ ][ ][ ][ ][ ][ ]</code></pre>
+    <p>Se attraversiamo l’array da sinistra a destra, dopo aver elaborato la prima cella la particella si troverà nella seconda, che non è ancora stata elaborata, dopo la seconda nella terza e così via, col risultato che in un solo tick la particella attraverserà tutto l’array, mentre attraversandolo da destra a sinistra si sposterà di una sola cella.</p>
+    <p>Per la sabbia che cade questo problema si risolve attraversando l’array bidimensionale dal basso verso l’alto, però abbiamo anche l’acqua, che si sposta di lato, e il fumo, che sale verso l’alto, quindi trovare una direzione di attraversamento che vada bene a tutti i materiali insieme non si riesce. Dopo averci pensato un po’, tocca introdurre un nuovo campo e marcare le celle già elaborate con il numero del tick corrente:</p>
+<pre style="margin:1.4rem 0"><code>struct Cell {
+    Material material;
+    uint32_t last_update;
+};
+
+void move_cell(Cell&amp; from, Cell&amp; to, uint32_t tick)
+{
+    std::swap(from, to);
+
+    from.last_update = tick;
+    to.last_update = tick;
+}</code></pre>
+    <p>Adesso la cella in cui si è spostato il materiale non verrà elaborata una seconda volta nello stesso tick, però per memorizzare un byte di materiale ora ci servono diversi byte di numero del tick, ed è una situazione piuttosto tipica delle simulazioni cellulari, quando un algoritmo che ha permesso di evitare qualche salto condizionale o ha un po’ semplificato le regole di aggiornamento comincia a costare in memoria sensibilmente più dei dati stessi per elaborare i quali era stato scritto. Per la nostra semplice simulazione basta memorizzare il solo fatto che la cella è stata elaborata, e allora questi flag si possono spostare in un array di bit separato:</p>
+<pre style="margin:1.4rem 0"><code>bool was_updated(size_t index)
+{
+    return updated[index / 64] &amp;
+           (uint64_t{1} &lt;&lt; (index % 64));
+}
+
+void mark_updated(size_t index)
+{
+    updated[index / 64] |=
+        uint64_t{1} &lt;&lt; (index % 64);
+}</code></pre>
+    <p>Un’altra variante di organizzazione dell’aggiornamento, per modellare grandezze continue come la temperatura o la pressione, consiste nell’usare due stati del mondo di gioco, uno dei quali viene usato esclusivamente in lettura e l’altro per scrivere i risultati dei calcoli.</p>
+<pre style="margin:1.4rem 0"><code>std::vector&lt;Cell&gt; current;
+std::vector&lt;Cell&gt; next;
+
+void tick()
+{
+    next = current;
+
+    calculate_transfers(current, next);
+
+    std::swap(current, next);
+}</code></pre>
+    <p>In questo caso i calcoli non dipendono dall’ordine in cui attraversiamo l’array e tutte le grandezze che determinano il risultato vengono lette dallo stato precedente. Tutto ha un prezzo e ci ritroviamo con un double buffering che non risolve il problema dei conflitti di aggiornamento, perché più particelle possono ancora voler spostarsi nella stessa cella, e più vicini vogliono prendere da una cella più acqua di quanta ce ne fosse all’inizio del tick.</p>
+    <p>Per questo con le grandezze fisiche continue conviene prima calcolare i flussi tra celle vicine e solo dopo applicarli allo stato del mondo, il che aumenta un po’ la quantità di dati tenuti in memoria, ma semplifica parecchio la vita.</p>
+    <h3>La terza dimensione e i suoi problemi</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/05.mp4" poster="../../assets/articles/cheating-physics/05.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Finché ci occupavamo di modellare uno spazio bidimensionale, i requisiti di memoria sembravano piuttosto modesti, ma passando alla terza dimensione si scopre in fretta che aggiungere un’altra coordinata complica parecchio i rapporti dell’automa cellulare con la RAM e il processore di cui dispone il computer. In una soluzione completa, con un array tridimensionale di celle cubiche, toccherà decidere quanto alla lettera si intende l’espressione «soluzione completa», perché:</p>
+<pre style="margin:1.4rem 0"><code> 6 vicini — celle con una faccia in comune.
+18 vicini — celle con una faccia o uno spigolo in comune.
+26 vicini — celle con una faccia, uno spigolo o un vertice in comune.</code></pre>
+    <p>Alla maggior parte dei giochi bastano semplici modelli di trasferimento di materia e calore tra i sei vicini, e questo scambio avviene comunque attraverso i confini delle celle. Usando i vicini diagonali bisognerà tenere conto anche del fatto che la distanza tra i loro centri è diversa dalla distanza tra i centri delle celle che hanno una faccia in comune, e una parte della matematica comincia a rompersi.</p>
+    <p>Supponiamo ora di voler modellare acqua, fuoco e fumo dentro un edificio di 100×100×20 metri, e che per memorizzare le proprietà di una cella prendiamo 16 byte (massa della sostanza, temperatura, materiale e qualche flag).</p>
+    <div class="table"><table><thead><tr><th>Dimensione della cella</th><th>Numero di celle</th><th>Memoria necessaria</th></tr></thead><tbody><tr><td>1 m</td><td>200 000</td><td>3.05 MiB</td></tr><tr><td>50 cm</td><td>1 600 000</td><td>24.4 MiB</td></tr><tr><td>25 cm</td><td>12 800 000</td><td>195.3 MiB</td></tr><tr><td>10 cm</td><td>200 000 000</td><td>2.98 GiB</td></tr><tr><td>5 cm</td><td>1 600 000 000</td><td>23.84 GiB</td></tr></tbody></table></div>
+    <p>È sempre lo stesso edificio, ma passando da celle di mezzo metro a celle di dieci centimetri abbiamo ottenuto la possibilità di modellare con molta più cura i muri interni e le prese d’aria, e nel frattempo abbiamo scoperto che ora il nostro modello fisico di questo piccolo edificio è in grado di occupare praticamente tutta la memoria a disposizione del gioco.</p>
+    <p>Il volume di memoria qui è metà del problema, perché le celle vanno anche elaborate periodicamente, e se vogliamo che l’acqua si sposti di una cella per tick, riducendo di cinque volte la dimensione delle celle potremmo dover aumentare la frequenza di aggiornamento delle stesse cinque volte, altrimenti la velocità fisica dell’acqua diminuirà.</p>
+    <p>A dire il vero qui finiscono tutti i sogni di fare una fisica delle particelle più o meno onesta con gli automi cellulari, anche se dal punto di vista del level designer lui ha soltanto chiesto di migliorare un po’ il dettaglio.</p>
+    <h3>Un muro sottile in una cella spessa</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/06.mp4" poster="../../assets/articles/cheating-physics/06.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Questo problema è nato insieme agli automi cellulari e non permette di memorizzare ostacoli dentro le celle o sui confini tra di esse, quindi bisogna aggiungere un campo in più dentro la cella per memorizzare questa informazione. Una separazione simile della geometria era usata nell’X-COM originale, dove il pavimento, i muri nord e ovest e il contenuto del tile erano rappresentati come elementi separati, il che permetteva di piazzare i muri tra le celle del mondo di gioco senza dedicare a ogni muro un volume di spazio tutto suo.</p>
+    <p>Nel nostro caso possiamo memorizzare per ogni cella tre facce, orientate lungo gli assi coordinati positivi, perché le altre tre facce appartengono alle corrispondenti celle vicine.</p>
+<pre style="margin:1.4rem 0"><code>enum FaceFlags : uint8_t {
+    BlockPositiveX = 1 &lt;&lt; 0,
+    BlockPositiveY = 1 &lt;&lt; 1,
+    BlockPositiveZ = 1 &lt;&lt; 2
+};
+
+struct Cell {
+    uint8_t material;
+    uint8_t blocked_faces;
+    uint16_t temperature;
+    float mass;
+};</code></pre>
+    <p>Con questa rappresentazione il muro può avere praticamente qualsiasi spessore visivo e dal punto di vista dell’automa cellulare si limita a impedire lo scambio di materia tra due celle vicine.</p>
+<pre style="margin:1.4rem 0"><code>+-------+-------+-------+
+|       |       |       |
+| AIR   | WATER # AIR   |
+|       |       #       |
++-------+-------+-------+
+                ^
+             muro sottile</code></pre>
+    <video class="post-image" src="../../assets/articles/cheating-physics/07.mp4" poster="../../assets/articles/cheating-physics/07.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se vogliamo che il muro lasci passare il calore ma non l’acqua, abbia una propria resistenza, una temperatura e la capacità di essere distrutto, tre bit non bastano più, quindi la faccia avrà una propria descrizione del materiale che, per l’insieme di proprietà, comincerà pian piano a somigliare alla descrizione di una cella vera e propria.</p>
+<pre style="margin:1.4rem 0"><code>struct FaceMaterial {
+    float fluid_permeability;
+    float gas_permeability;
+    float thermal_conductivity;
+    float strength;
+};</code></pre>
+    <p>Le facce stesse si possono memorizzare separatamente dall’array principale delle celle, perché la maggior parte dello spazio non contiene nessun muro, e alla descrizione del materiale della faccia si accederà solo se il bit corrispondente nella maschera della cella è impostato.</p>
+    <p>Un’altra variante consiste nel mettere il muro fisico in una cella intera, ma quando si visualizza il mondo di gioco considerare che le celle vicine si siano un po’ allargate e occupino lo spazio del muro. L’automa cellulare di questo allargamento non sa niente, perché per lui tutte le celle hanno ancora la stessa dimensione, mentre il renderer, quando costruisce la superficie dell’acqua, tiene semplicemente conto della posizione reale della geometria.</p>
+    <video class="post-image" src="../../assets/articles/cheating-physics/08.mp4" poster="../../assets/articles/cheating-physics/08.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Per il giocatore la differenza tra i due approcci è del tutto impercettibile, perché acqua e fumo non hanno una forma rigidamente definita, mentre per il programmatore si riduce a dover o mantenere due tipi diversi di entità fisiche, o raccontare una piccola bugia sulla quantità di spazio a disposizione della materia.</p>
+    <p>Se ci serve solo modellare acqua e fumo dentro gli ambienti, non c’è una gran necessità di memorizzare le caratteristiche fisiche dei muri stessi, basta al caricamento del livello convertire la geometria in un insieme di ostacoli che impediranno lo spostamento di materia tra le celle corrispondenti.</p>
+    <p>Un approccio del genere si chiama ambiente passivo, e in quel caso l’automa cellulare sa che il muro esiste, ma il muro non sa niente dei processi fisici che gli succedono accanto, anche se per le porte che si aprono, i mobili che si spostano e gli altri oggetti dinamici bisognerà prevedere la possibilità di modificare gli ostacoli corrispondenti.</p>
+    <p>Nel caso di un ambiente attivo l’automa cellulare può già modificare lo stato del materiale del muro stesso, e il motore grafico e quello fisico devono in qualche modo reagire a questi cambiamenti, per esempio aggiornando la rappresentazione visiva del muro danneggiato, rimuovendo le parti di geometria corrispondenti e avvisando il sistema di navigazione che dove poco fa c’era un muro adesso si può camminare.</p>
+    <p>Per questo il costo del passaggio da un ambiente passivo a uno attivo è determinato dal numero di altri sistemi del motore di gioco a cui bisognerà comunicare che l’ambiente ha smesso di essere statico, e dalla quantità di pigrizia del programmatore.</p>
+    <h3>L’aria che si sparpaglia tra le celle</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/09.mp4" poster="../../assets/articles/cheating-physics/09.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Proviamo a modellare la diffusione di un certo gas (memorizzeremo la massa della sostanza nella cella), supponendo che volume e temperatura di tutte le celle siano uguali e che la differenza di massa corrisponda approssimativamente alla differenza di pressione. In un modello semplice basta trasferire una certa quantità di sostanza dalla cella con massa maggiore a quella con massa minore (così è fatto in un gioco famoso, magari ci avete pure giocato):</p>
+<pre style="margin:1.4rem 0"><code>float calculate_flow(float a, float b, float k)
+{
+    return (a - b) * k;
+}</code></pre>
+    <p>Se usiamo il double buffering ed elaboriamo ogni coppia di celle vicine una sola volta, il codice corrispondente avrà questo aspetto:</p>
+<pre style="margin:1.4rem 0"><code>void transfer(uint32_t a, uint32_t b)
+{
+    constexpr float K = 1.0f / 6.0f;
+
+    float flow = (mass[a] - mass[b]) * K;
+
+    next_mass[a] -= flow;
+    next_mass[b] += flow;
+}</code></pre>
+    <p>Il coefficiente 1/6 qui è scelto perché la cella ha sei vicini (modello fisico debole), e se in ciascuno di essi la sostanza è assente, in un tick la nostra cella può cedere a ogni vicino non più di un sesto della propria massa. Con un coefficiente più grande rischiamo di ottenere una massa negativa, dopodiché nelle celle vicine cominceranno a succedere processi piuttosto interessanti, legati alle particolarità di implementazione del nostro metodo numerico.</p>
+    <p>In questo modello la massa totale del gas si conserva e qualsiasi quantità di sostanza sottraiamo a una cella viene aggiunta a un’altra, e se in direzione di qualche cella c’è un ostacolo, lo scambio semplicemente non avviene.</p>
+<pre style="margin:1.4rem 0"><code>void update_fluxes(int x, int y, int z)
+{
+    const int a = index(x, y, z);
+
+    if (can_exchange(a, a + 1))
+        transfer(a, a + 1);
+
+    if (can_exchange(a, a + StrideY))
+        transfer(a, a + StrideY);
+
+    if (can_exchange(a, a + StrideZ))
+        transfer(a, a + StrideZ);
+}</code></pre>
+    <p>Il modello ottenuto è una semplice diffusione discreta e non una vera gasdinamica, quindi simulare con esso l’inerzia del gas o la turbolenza non si può, ma per il fumo, che deve riempire pian piano le stanze, propagarsi attraverso le porte aperte e influire sulla visibilità dei personaggi, un modello così dà risultati più che utilizzabili per il gameplay.</p>
+    <h3>Oxygen Not Included</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/10.mp4" poster="../../assets/articles/cheating-physics/10.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Un esempio noto del modello descritto applicato al game design è Oxygen Not Included, dove massa, temperatura, stati di aggregazione delle sostanze e movimento di gas e liquidi costituiscono una parte notevole del gameplay, ma al tempo stesso una cella del mondo può contenere un solo elemento.</p>
+    <p>Dal punto di vista del mondo reale è una limitazione piuttosto strana, perché nell’aria ci sono più gas contemporaneamente, ma dal punto di vista di chi sviluppa giochi permette, invece di un array di sostanze diverse, di memorizzare semplicemente l’identificatore di un materiale e qualche grandezza che lo caratterizza.</p>
+<pre style="margin:1.4rem 0"><code>struct GasCell {
+    uint16_t element;
+    float mass;
+    float temperature;
+};</code></pre>
+    <p>Se volessimo modellare una miscela di gas, la struttura corrispondente potrebbe essere più o meno così:</p>
+<pre style="margin:1.4rem 0"><code>struct GasCell {
+    float oxygen;
+    float nitrogen;
+    float carbon_dioxide;
+    float hydrogen;
+    float steam;
+    float temperature;
+};</code></pre>
+    <p>E se il numero di sostanze è determinato dai dati di gioco e non è noto in anticipo, dovremmo o allocare memoria per tutti i possibili componenti della miscela, buona parte dei quali in ogni singola cella è assente, oppure usare qualche container sparso, cosa che si farebbe sentire abbastanza presto sul tempo di elaborazione della cella.</p>
+    <p>Per questo il limite di una sola sostanza permette sia di ridurre il volume dei dati memorizzati sia di semplificare un po’ il codice della simulazione, in modo che per spostare un gas si possa usare lo scambio del contenuto tra celle vicine.</p>
+    <p>Ma un mondo così si ritrova con le sue proprie leggi della fisica, e i liquidi non sono più obbligati a mescolarsi, gas diversi cominciano a formare confini netti, e una piccola quantità di liquido che occupa una cella del mondo di gioco è in grado di bloccare il passaggio del gas attraverso quella cella, indipendentemente da quanto la cella sembri piena dal punto di vista della geometria, che è poi proprio quello che vediamo nel gioco.</p>
+    <p>I giocatori di Oxygen Not Included sfruttano queste particolarità per costruire airlock a liquido, filtri per i gas e altre costruzioni ingegneristiche che, nell’ambito del modello fisico del gioco, hanno un comportamento del tutto prevedibile.</p>
+    <h3>Acqua che si può comprimere</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/11.mp4" poster="../../assets/articles/cheating-physics/11.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>A differenza del gas, l’acqua in condizioni normali è praticamente incomprimibile, e se ogni cella completamente piena contiene esattamente un litro d’acqua, dallo stato di due celle piene vicine non si capisce affatto se tra loro ci sia una differenza di pressione, anche se per modellare i vasi comunicanti quella differenza ci farebbe parecchio comodo.</p>
+    <p>Per questo nei modelli cellulari semplici l’acqua a volte la si rende comprimibile, permettendo alle celle di contenere una certa quantità di liquido in più, che farà le veci di una pressione convenzionale. In condizioni normali una cella può contenere un’unità convenzionale d’acqua, ma per ogni livello di profondità permettiamo di metterci in più l’1% della massa nominale:</p>
+<pre style="margin:1.4rem 0"><code>Superficie:   1.00
+Livello 2:    1.01
+Livello 3:    1.02
+Livello 4:    1.03
+Livello 5:    1.04</code></pre>
+    <p>Ora, se colleghiamo due serbatoi con un tubo posto sotto la superficie dell’acqua, la massa in eccesso nelle celle inferiori di un serbatoio passerà pian piano alle celle vicine finché i livelli dell’acqua nei due serbatoi non si saranno pareggiati, e per di più senza dover calcolare a parte la pressione in ogni punto del bacino. Per questo serve una funzione che determini la distribuzione di equilibrio dell’acqua tra due celle una sopra l’altra:</p>
+<pre style="margin:1.4rem 0"><code>constexpr float MaxMass     = 1.0f;
+constexpr float MaxCompress = 0.01f;
+
+float stable_bottom_mass(float total)
+{
+    if (total &lt;= MaxMass)
+        return total;
+
+    if (total &lt; 2.0f * MaxMass + MaxCompress) {
+        return
+            (MaxMass * MaxMass +
+             total * MaxCompress) /
+            (MaxMass + MaxCompress);
+    }
+
+    return (total + MaxCompress) * 0.5f;
+}</code></pre>
+    <p>A seconda della quantità totale d’acqua otteniamo tre casi: o tutta l’acqua sta nella cella inferiore, o la cella inferiore è piena e quella superiore lo è in parte, oppure entrambe le celle sono piene e in quella inferiore l’acqua dev’essere un po’ di più. Conoscendo lo stato di equilibrio delle due celle, si può calcolare la quantità d’acqua da spostare verso il basso:</p>
+<pre style="margin:1.4rem 0"><code>float vertical_flow(float upper, float lower)
+{
+    float target = stable_bottom_mass(upper + lower);
+
+    return std::clamp(
+        (target - lower) * 0.5f,
+        -lower,
+        upper
+    );
+}</code></pre>
+    <p>Per i vicini orizzontali basta pareggiarne gradualmente le masse:</p>
+<pre style="margin:1.4rem 0"><code>float horizontal_flow(float a, float b)
+{
+    return (a - b) * 0.25f;
+}</code></pre>
+    <p>Questo modello permette di ottenere vasi comunicanti, allagamento delle stanze, movimento dell’acqua nei tubi e traboccamento dei serbatoi senza un sistema separato per risolvere le equazioni di pressione, anche se simulando bacini molto profondi l’accumulo di massa aggiuntiva nelle celle inferiori diventa evidente.</p>
+    <h3>Tre bit di livelli d’acqua in Dwarf Fortress</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/12.mp4" poster="../../assets/articles/cheating-physics/12.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Così hanno fatto in Dwarf Fortress, andando però ancora oltre nella semplificazione della rappresentazione dei liquidi. La profondità dell’acqua e del magma in ogni cella del mondo è rappresentata da un valore intero da 0 a 7, il che basta per costruire mulini ad acqua, organizzare l’irrigazione e le altre attività con cui il giocatore intrattiene i suoi nani.</p>
+<pre style="margin:1.4rem 0"><code>0/7 — niente liquido.
+1/7 — una piccola quantità di liquido.
+...
+7/7 — cella completamente piena.</code></pre>
+    <p>I livelli di liquido permettono di rappresentare la profondità con tre bit, ma lì hanno dovuto aggiungere regole supplementari per modellare la pressione. Perché l’acqua in certe situazioni può spostarsi attraverso una sequenza di celle piene, finendo direttamente in una cella libera più lontana. Supponiamo di avere un tubo lungo 100 celle, completamente pieno d’acqua, e di aggiungere a un’estremità un’altra unità di liquido. Nell’ambito di un automa cellulare locale il cambiamento di stato dovrebbe attraversare una dopo l’altra tutte e cento le celle prima che l’acqua in più compaia all’altra estremità del tubo, anche se dal punto di vista del gameplay sarebbe molto più naturale spingere subito una parte dell’acqua nella zona vicina disponibile.</p>
+    <p>Per una propria implementazione si può usare una ricerca sul grafo delle celle piene collegate, dopodiché la porzione d’acqua in più verrà spostata in una delle celle disponibili sul bordo dell’area trovata:</p>
+<pre style="margin:1.4rem 0"><code>CellId find_water_outlet(CellId start)
+{
+    queue.clear();
+    visited.clear();
+
+    queue.push(start);
+    visited.set(start);
+
+    while (!queue.empty()) {
+        CellId cell = queue.pop();
+
+        for (CellId neighbor : neighbors(cell)) {
+            if (visited.test(neighbor))
+                continue;
+
+            if (!can_flow(cell, neighbor))
+                continue;
+
+            if (has_free_capacity(neighbor))
+                return neighbor;
+
+            if (is_full_of_water(neighbor)) {
+                visited.set(neighbor);
+                queue.push(neighbor);
+            }
+        }
+    }
+
+    return InvalidCell;
+}</code></pre>
+    <p>Questa non è l’implementazione dell’algoritmo di Dwarf Fortress, lì è un po’ più complicato, ma una delle possibili soluzioni a un problema simile. Se la geometria dell’area piena cambia di rado, i risultati di una ricerca del genere si possono mettere in cache o addirittura riunire le aree piene in componenti separate. In questo caso abbiamo scambiato un gran numero di aggiornamenti locali relativamente economici con un attraversamento periodico, ma più costoso, di un’area connessa, e quale delle due varianti risulterà più conveniente dipenderà soprattutto dalle dimensioni dei bacini e dalla natura dei cambiamenti del mondo di gioco.</p>
+    <h3>La temperatura che non serve spostare</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/13.mp4" poster="../../assets/articles/cheating-physics/13.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Per modellare i processi termici si potrebbe fare più o meno come abbiamo fatto con il gas e memorizzare la temperatura nella cella, pareggiandola pian piano tra i vicini, ma la temperatura non è una grandezza che deve conservarsi nello scambio di calore, e per scaldare sostanze diverse di un grado serve una quantità di energia diversa. I valori approssimativi del calore specifico di alcune sostanze sono questi:</p>
+<pre style="margin:1.4rem 0"><code>Acqua:      4180 J/(kg·K)
+Aria:       1005 J/(kg·K)
+Alluminio:   900 J/(kg·K)
+Ferro:       450 J/(kg·K)
+Rame:        385 J/(kg·K)</code></pre>
+    <p>Per questo, se prendiamo un chilo d’acqua a 80 °C e un chilo di ferro a 20 °C, una volta raggiunto l’equilibrio termico la temperatura sarà di circa 74 °C, e non certo 50 °C, come verrebbe applicando una semplice media delle temperature.</p>
+    <p>E se poi prendiamo volumi uguali di acqua e di ferro, a causa della densità molto più alta del ferro la capacità termica totale di questi volumi risulterà paragonabile, e bisognerà tenere conto non solo del materiale ma anche della quantità di sostanza effettivamente presente nella cella.</p>
+    <p>Per un semplice modello di conduzione del calore si possono memorizzare nelle celle massa, temperatura e identificatore del materiale, e mettere calore specifico e conducibilità termica in una tabella.</p>
+<pre style="margin:1.4rem 0"><code>struct ThermalCell {
+    float mass;
+    float temperature;
+    uint16_t material;
+};
+
+struct ThermalMaterial {
+    float specific_heat;
+    float conductivity;
+};</code></pre>
+    <p>Allora la quantità di energia da trasferire da una cella all’altra per raggiungere l’equilibrio termico si può calcolare con la formula:</p>
+    <p style="text-align:center"><i>Q</i><sub>eq</sub> = (<i>T</i><sub>a</sub> − <i>T</i><sub>b</sub>) / (1/<i>C</i><sub>a</sub> + 1/<i>C</i><sub>b</sub>)</p>
+    <p>dove <i>C</i><sub>a</sub> e <i>C</i><sub>b</sub> sono le capacità termiche totali delle celle, ottenute moltiplicando la massa della sostanza per il suo calore specifico. Ora, conoscendo questo valore, possiamo limitare la quantità di energia trasferita tra le celle in un passo, per non ritrovarci in una situazione in cui la cella più fredda si è scaldata più di quanto abbia fatto in tempo a raffreddarsi quella più calda.</p>
+<pre style="margin:1.4rem 0"><code>float calculate_heat_transfer(
+    float ta, float tb,
+    float ca, float cb,
+    float conductance,
+    float dt)
+{
+    if (ca &lt;= 0.0f || cb &lt;= 0.0f)
+        return 0.0f;
+
+    float delta = ta - tb;
+
+    float equilibrium =
+        delta / (1.0f / ca + 1.0f / cb);
+
+    float requested = delta * conductance * dt;
+
+    return std::clamp(
+        requested,
+        std::min(0.0f, equilibrium),
+        std::max(0.0f, equilibrium)
+    );
+}</code></pre>
+    <p>Dopodiché l’energia viene sottratta a una cella e aggiunta all’altra tenendo conto delle loro capacità termiche:</p>
+<pre style="margin:1.4rem 0"><code>a.temperature -= q / capacity_a;
+b.temperature += q / capacity_b;</code></pre>
+    <p>E anche se abbiamo scelto un passo temporale un po’ più grande, lo stato finale della coppia di celle resterà fisicamente «ragionevole», mentre se serve un trattamento più accurato di intervalli di tempo lunghi, bisognerà cercare metodi di simulazione più complessi.</p>
+    <h3>Convezione e irraggiamento termico</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/14.mp4" poster="../../assets/articles/cheating-physics/14.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Ma nel mondo reale il calore si propaga non solo per conduzione, ma anche per convezione e per irraggiamento. Per modellare il comportamento del fuoco in una stanza entrambi questi processi sono importanti, e in quel caso l’aria scaldata sale (convezione), mentre le superfici roventi scaldano altre superfici (irraggiamento termico) che si trovano a una certa distanza da loro.</p>
+    <p>Abbiamo già un modello del movimento del gas, e la convezione la si può riprodurre approssimativamente aggiungendo una dipendenza del movimento verticale dalla temperatura e dalla densità della sostanza, ma per farlo toccherà aggiornare un volume d’aria piuttosto grande intorno all’oggetto scaldato, anche se per il gameplay magari ci serve soltanto che il fumo salga verso l’alto e che le parti del muro in fiamme scaldino quelle che stanno più sopra.</p>
+    <p>Allora ci si può accontentare di un modello più semplice, descrivendo a parte la direzione di movimento preferita del gas caldo e un trasferimento di calore approssimativo, e i parametri di questo comportamento saranno dettati dalla necessità di ottenere un risultato convincente e prevedibile in quel gioco specifico.</p>
+    <p>Con l’irraggiamento termico le cose si complicano, perché possono interagire celle che non sono affatto vicine, quindi oltre all’automa cellulare locale servirà o tracciare raggi, o calcolare in anticipo le caratteristiche di visibilità e dell’ambiente geometrico.</p>
+    <p>Con una geometria statica una parte di questi dati la si può calcolare in fase di preparazione del livello, usando metodi simili al calcolo delle lightmap, ma se l’ambiente si distrugge i dati corrispondenti cominciano a invecchiare, e ci ritroviamo con un altro sistema da tenere aggiornato.</p>
+    <h3>Il fuoco come stato del materiale</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/15.mp4" poster="../../assets/articles/cheating-physics/15.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Nell’implementazione classica il fuoco è un emettitore di particelle, una qualche sorgente di luce e un trigger che cambia lo stato degli oggetti che ci finiscono dentro. Tutte e tre le entità possono esistere indipendentemente l’una dall’altra, e per la maggior parte delle scene scriptate questo basta e avanza.</p>
+    <p>Usando la fisica cellulare bisogna rappresentare il fuoco come un processo di cambiamento dello stato dei materiali, e dallo stato dei materiali ricavare poi le informazioni necessarie al renderer, al sistema audio e alla logica di gioco.</p>
+<pre style="margin:1.4rem 0"><code>struct MaterialProperties {
+    float density;
+    float heat_capacity;
+    float conductivity;
+
+    float ignition_temperature;
+    float fuel_capacity;
+    float game_burn_rate;
+
+    Material residue;
+};</code></pre>
+    <p>Le regole di interazione, a grandi linee, possono essere queste:</p>
+<pre style="margin:1.4rem 0"><code>Legno scaldato        → legno in fiamme
+Legno in fiamme       → calore, fumo, residuo
+Materiale in fiamme senza combustibile → residuo non infiammabile
+Acqua e materiale in fiamme     → cambio dello stato di combustione</code></pre>
+    <p>E per stabilire che cosa esattamente bisogna disegnare, al renderer non serve più sapere come ha preso fuoco un determinato oggetto, se è stato incendiato da uno script, si è scaldato per colpa di un altro oggetto o si è trovato vicino a una fonte di calore, perché tutte le informazioni necessarie sono contenute nello stato attuale delle celle.</p>
+    <p>Si possono generare particelle di fiamma sopra le porzioni di superficie corrispondenti, creare fumo, cambiare il colore del materiale e aggiungere sorgenti di luce, e se nella simulazione il materiale ha smesso di bruciare, togliere pian piano gli effetti visivi corrispondenti.</p>
+    <p>Però, aggiungendo nuovi materiali, si scopre abbastanza in fretta che la faccenda non si limita a una sola funzione di aggiornamento del fuoco, e che materiali diversi interagiscono tra loro in modi diversi, e il risultato dell’interazione può dipendere dalla temperatura, dalla quantità di sostanza e dal suo stato di aggregazione.</p>
+    <p>In Terraria interazioni di questo tipo fanno direttamente parte delle meccaniche di gioco, e dal contatto tra acqua e lava nasce l’ossidiana, mentre l’interazione tra altri liquidi porta alla formazione di altri materiali. Il giocatore può benissimo organizzare da sé i processi corrispondenti, senza aspettare che il level designer piazzi nel punto giusto un trigger di creazione dell’ossidiana.</p>
+    <p>In Noita le interazioni di questo tipo sono molte di più, e le loro combinazioni creano una parte consistente del gameplay, mentre il cambiamento di una piccola porzione del mondo può scatenare una sequenza di eventi, ognuno dei quali è il risultato di regole locali relativamente semplici.</p>
+    <p>Un comportamento così si chiama «emergent gameplay», anche se durante lo sviluppo è piuttosto difficile stabilire in anticipo quali combinazioni di regole i giocatori considereranno una meccanica di gioco interessante e quali finiranno nel bug tracker, e a volte lo si scopre solo dopo l’uscita dell’ennesimo video con un bug.</p>
+    <h3>Non serve aggiornare tutto il mondo di gioco</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/16.mp4" poster="../../assets/articles/cheating-physics/16.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Nel talk sull’architettura tecnica di Noita gli sviluppatori raccontavano dell’uso di chunk da 64×64 pixel, ognuno dei quali memorizza un dirty rectangle che delimita l’area di celle da elaborare al tick successivo.</p>
+    <p>L’idea è che la maggior parte delle porzioni del mondo di gioco arriva abbastanza in fretta a uno stato stabile, e se in un chunk 64×64 c’è una piccola pozza d’acqua che occupa circa 10×10 celle, non ha molto senso fare calcoli fisici per le altre quattromila celle, e se l’acqua ha smesso di muoversi, dopo un po’ si può smettere del tutto di aggiornare quel chunk.</p>
+    <video class="post-image" src="../../assets/articles/cheating-physics/17.mp4" poster="../../assets/articles/cheating-physics/17.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>struct DirtyRect {
+    int min_x;
+    int min_y;
+    int max_x;
+    int max_y;
+};
+
+struct Chunk {
+    Cell cells[64 * 64];
+
+    DirtyRect current_dirty;
+    DirtyRect next_dirty;
+};</code></pre>
+    <p>Quando lo stato di una cella cambia, bisogna marcare lei e i vicini corrispondenti come bisognosi di ulteriori aggiornamenti, perché una cella ferma può cominciare a muoversi per il fatto che è cambiato lo stato di una cella lì accanto.</p>
+    <p>Inoltre il dirty rectangle corrente e quello successivo conviene tenerli separati, altrimenti l’area di aggiornamento può cominciare ad allargarsi proprio durante l’attraversamento, col risultato che il numero di celle elaborate in un tick tornerà a dipendere dalla direzione di attraversamento dell’array, per questo a volte conviene dividere il chunk in piccoli blocchi e memorizzare una maschera di bit dei blocchi attivi.</p>
+    <video class="post-image" src="../../assets/articles/cheating-physics/18.mp4" poster="../../assets/articles/cheating-physics/18.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <h3>Frequenza di aggiornamento dinamica</h3>
+    <p>Se guardiamo a come si muovono i vari materiali, possiamo notare che non tutti i processi fisici vanno aggiornati con la stessa frequenza. Per esempio l’acqua in una piscina ferma può restare praticamente immutata per qualche secondo, o la temperatura di una massiccia struttura metallica cambia ancora più lentamente, mentre liquidi e gas in movimento attivo richiedono aggiornamenti molto più frequenti.</p>
+    <p>Per questo per molti stati si può usare un octree per organizzare la loro frequenza di aggiornamento, così che, quando non serve elaborare un nodo padre, si possano saltare con certezza tutti i suoi discendenti, senza nemmeno toccare la memoria che occupano.</p>
+    <p>E poi gli algoritmi fisici adesso devono tenere conto del tempo effettivamente trascorso dall’aggiornamento precedente, e per lo scambio di materia tra aree con intervalli diversi bisogna o aggiornare separatamente i flussi di confine, o accumulare i cambiamenti fino al momento in cui l’area corrispondente viene elaborata.</p>
+    <p>In un’implementazione più semplice si può assumere che il passaggio allo stato attivo risvegli immediatamente tutti i blocchi vicini necessari, e usare frequenze di aggiornamento diverse solo per le aree relativamente stabili, il che ridurrà un po’ il guadagno dell’ottimizzazione, ma in compenso eviterà buona parte dei problemi con lo scambio asincrono di materia.</p>
+    <h3>Factorio e la fisica che non si calcola</h3>
+    <video class="post-image" src="../../assets/articles/cheating-physics/19.mp4" poster="../../assets/articles/cheating-physics/19.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Un altro esempio interessante dell’evoluzione degli automi cellulari è il progressivo abbandono di una simulazione fisica troppo dettagliata. Nel sistema dei fluidi originale i singoli elementi delle tubature avevano un proprio stato, e il liquido si spostava pian piano tra di essi.</p>
+    <p>Per questo la portata dei tubi dipendeva dalla lunghezza della condotta, dalla sua configurazione e perfino dall’ordine in cui erano stati costruiti i singoli elementi, cosa che si spiegava con il modo di funzionare dell’algoritmo locale stesso, ma al giocatore che cercava di rifornire qualche fabbrica questo non rendeva la vita più facile.</p>
+    <p>In seguito gli sviluppatori hanno deciso di rinunciare a simulare lo spostamento sequenziale del liquido lungo le tubature, riunendo tubi e serbatoi collegati in segmenti, all’interno dei quali la quantità di liquido è uno stato comune. Se il modello precedente, a livello concettuale, lo si poteva immaginare più o meno così:</p>
+<pre style="margin:1.4rem 0"><code>for (Pipe&amp; pipe : pipes) {
+    update_flow_between_neighbors(pipe);
+}</code></pre>
+    <p>il nuovo modello si riduce in buona parte al lavoro con una specie di serbatoio comune:</p>
+<pre style="margin:1.4rem 0"><code>struct FluidSegment {
+    float total_capacity;
+    float current_volume;
+
+    FluidType fluid;
+};</code></pre>
+    <p>E adesso il liquido aggiunto in una parte del segmento diventa disponibile agli altri dispositivi collegati senza bisogno di simularne lo spostamento sequenziale lungo ogni tubo. Ovviamente nel motore vero tutto è più complicato di questo pseudocodice e lì si tiene conto delle pompe e dei limiti sulla dimensione dei segmenti insieme alla topologia della rete, ma l’idea stessa di passare da un gran numero di elementi fisici che interagiscono localmente a un’unica entità aggregata mostra che si può rinunciare a una simulazione precisa in favore di una veloce senza ripercussioni sul gioco.</p>
+    <video class="post-image" src="../../assets/articles/cheating-physics/20.mp4" poster="../../assets/articles/cheating-physics/20.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Questo funziona se la fisica del movimento del liquido nei tubi di per sé non è una meccanica di gioco importante, e in Factorio al giocatore interessa soprattutto se un impianto produttivo riceve la quantità di liquido necessaria, e non in che modo quel liquido attraversa ciascuno dei duemila tubi tra la raffineria e il consumatore.</p>
+    <p>Quindi, invece di ottimizzare qualche migliaio di operazioni di spostamento del liquido, gli sviluppatori hanno di fatto cambiato il modello del mondo di gioco, e ora buona parte di quelle operazioni non serve proprio più, rendendo allo stesso tempo il comportamento delle tubature più comprensibile per i giocatori.</p>
+    <h3>Quanta fisica serve davvero a un gioco</h3>
+    <p>Se guardiamo ai vari giochi che usano modelli di processi fisici, si vede bene che la scelta del modello è determinata non tanto dalle capacità dell’hardware, quanto dal ruolo dei processi fisici e dalla loro influenza sul gameplay.</p>
+    <div class="table"><table><thead><tr><th>Gioco</th><th>Rappresentazione del mondo fisico</th></tr></thead><tbody><tr><td>X-COM: UFO Defense</td><td>Ambiente a tile, fuoco, fumo, elementi distruttibili</td></tr><tr><td>Dwarf Fortress</td><td>Profondità discreta dei liquidi e regole aggiuntive per la pressione</td></tr><tr><td>Minecraft</td><td>Blocchi sorgente e livelli di propagazione dei liquidi</td></tr><tr><td>Terraria</td><td>Tile parzialmente riempiti e interazioni tra liquidi</td></tr><tr><td>Oxygen Not Included</td><td>Materiale, massa, temperatura e stato di aggregazione delle celle</td></tr><tr><td>Noita</td><td>Simulazione dei materiali pixel per pixel e corpi solidi distruttibili</td></tr><tr><td>Factorio</td><td>Stato aggregato del liquido nei segmenti di tubatura</td></tr></tbody></table></div>
+    <p>E perfino all’interno di uno stesso gioco si possono usare contemporaneamente diversi modi del tutto diversi di simulare l’acqua, per esempio per l’oceano, che il giocatore non può modificare in modo sostanziale (basta una superficie animata), o per un fiume, dove può servire un campo di velocità (permette di spostare gli oggetti galleggianti), a parte per un sotterraneo che si allaga (qui torna utile un automa cellulare), mentre per un piccolo serbatoio basta e avanza un semplice numero.</p>
+    <p>Non c’è una gran necessità di mantenere lo stesso livello di dettaglio del modello fisico in tutte le parti del mondo di gioco, e dove il giocatore può interagire direttamente con le sostanze ha senso usare celle più piccole, mentre per le aree lontane conviene memorizzare uno stato aggregato della sostanza o addirittura calcolarne l’evoluzione analiticamente quando il giocatore torna.</p>
+    <p>L’evoluzione della simulazione cellulare dall’array iniziale con un identificatore di materiale da un byte fino a un sistema che contiene chunk sparsi, diversi buffer di stato, array di flussi, uno scheduler dei task e una propria integrazione con il motore fisico mostra che la maggior parte del codice che abbiamo scritto non si occupa di simulare i processi fisici in sé, ma di organizzare i calcoli necessari perché questi processi si possano simulare nel tempo disponibile per il frame.</p>
+    <p>E le ottimizzazioni più sostanziose di sistemi del genere spesso non consistono nemmeno nell’accelerare i singoli calcoli fisici, ma semplicemente nel ridurre la quantità di fisica da calcolare. I giochi sono fatti così, c’è sempre un punto dove si può imbrogliare il giocatore...</p>
+    <h3>Altro di interessante sull’argomento</h3>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=prXuyMCgbTc" target="_blank" rel="noopener">Exploring the Tech and Design of Noita (Petri Purho, GDC 2019</a>).</li>
+      <li><a href="https://80.lv/articles/noita-a-game-based-on-falling-sand-simulation" target="_blank" rel="noopener">Noita: a Game Based on Falling Sand Simulation</a>.</li>
+      <li><a href="https://github.com/OpenXcom/OpenXcom/blob/master/src/Battlescape/TileEngine.cpp" target="_blank" rel="noopener">OpenXcom (codice sorgente di TileEngine</a>).</li>
+      <li><a href="https://www.dwarffortresswiki.org/index.php/Fluid" target="_blank" rel="noopener">Dwarf Fortress Wiki (Fluid</a>).</li>
+      <li><a href="https://oxygennotincluded.wiki.gg/wiki/One_element_per_cell_rule" target="_blank" rel="noopener">Oxygen Not Included (One Element Per Cell Rule</a>).</li>
+      <li><a href="https://terraria.wiki.gg/wiki/Liquids" target="_blank" rel="noopener">Terraria (Liquids</a>).</li>
+      <li><a href="https://factorio.com/blog/post/fff-416" target="_blank" rel="noopener">Factorio (Friday Facts #416: Fluids 2.0</a>).</li>
+      <li>Jos Stam (Stable Fluids, SIGGRAPH 1999).</li>
+      <li>Robert Bridson (Fluid Simulation for Computer Graphics).</li>
+      <li>Francis H. Harlow, J. Eddie Welch (Numerical Calculation of Time-Dependent Viscous Incompressible Flow of Fluid with Free Surface, 1965).</li>
+      <li>L’articolo è stato preparato per una conferenza interna di Microsoft Berlin, gli esempi si possono vedere qui <a href="https://dalerank.github.io/article_pathfinding/index.html" target="_blank" rel="noopener">https://dalerank.github.io/article_pathfinding/index.html</a>, e se serve il codice degli esempi (<a href="https://github.com/dalerank/article_pathfinding" target="_blank" rel="noopener">https://github.com/dalerank/article_pathfinding</a>)</li>
+    </ul>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-design"><a href="lie-to-players.html">Dove altro si può mentire al giocatore</a><div class="pmeta"><span>1 dicembre 2026</span><span>13 min</span></div></li>
+      <li class="lane-design"><a href="cheating-the-server.html">Come imbrogliare un po’ il server</a><div class="pmeta"><span>8 novembre 2026</span><span>22 min</span></div></li>
+      <li class="lane-design"><a href="dont-make-npc-smarter.html">Non rendete gli NPC più intelligenti del giocatore</a><div class="pmeta"><span>8 novembre 2026</span><span>15 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>
