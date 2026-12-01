@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quanto costa sapere che un britanno ha cento punti ferita — dalerank</title>
+<meta name="description" content="Come memorizzare una ventina di caratteristiche per migliaia di NPC: albero di proprietà, chiavi hash, array piatto, SoA, un solo buffer senza STL e valori compressi, finché 880 byte diventano 64 e le allocazioni spariscono." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/britton-hit-points.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/britton-hit-points.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/britton-hit-points.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/britton-hit-points.html" />
+<meta property="og:title" content="Quanto costa sapere che un britanno ha cento punti ferita — dalerank" />
+<meta property="og:description" content="Come memorizzare una ventina di caratteristiche per migliaia di NPC: albero di proprietà, chiavi hash, array piatto, SoA, un solo buffer senza STL e valori compressi, finché 880 byte diventano 64 e le allocazioni spariscono." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/britton-hit-points/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/britton-hit-points.html">RU</a><i>/</i><a href="../../en/articles/britton-hit-points.html">EN</a><i>/</i><a class="on" href="britton-hit-points.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-perf" href="../topics/performance.html">Prestazioni</a><h1>Quanto costa sapere che un britanno ha cento punti ferita</h1><div class="ameta"><span>1 dicembre 2026</span><span>13 min</span></div></div>
+  <article class="prose">
+    <img src="../../assets/articles/britton-hit-points/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>In un gioco con un paio di migliaia di NPC la struttura dati più costosa in termini di memoria non è la mesh o lo scheletro, né il collider fisico e nemmeno la navmesh, ma una caratteristica del tipo <code>health = 100</code>. Se la si scrive secondo le regole, come insegnano i libri sul C++, occuperà 880 byte per personaggio, farà 14 allocazioni e spenderà 27 nanosecondi per leggere un singolo numero, mentre i dati utili lì dentro resteranno sempre i soliti 20 byte.</p>
+    <p>Vi racconterò come con una sola strategia abbiamo trasformato 880 byte in 64, eliminato le allocazioni e messo d’accordo le strutture con la cache. Probabilmente vi servirà sapere cos’è un puntatore e cos’è un’allocazione, se non arrivate dal mondo C/C++, e bisognerà ricordarsi che una cache line su un processore moderno è di 64 byte e viene letta per intero, anche se a voi serviva un solo byte o, peggio ancora, un solo bit, e magari dare un’occhiata a cosa sono AoS e SoA, se per caso non vi siete mai imbattuti in questi concetti, per il resto basterà il testo.</p>
+    <p>Allora... a che serve tutto questo teatrino? Nel progetto c’era un componente che conservava per un’entità una piccola quantità di dati arbitrari (per esempio impostati dal designer nell’editor), la classica scheda del personaggio:</p>
+    <hr />
+<pre style="margin:1.4rem 0"><code>name = "The One"
+stats = {
+    health = 100
+    mana = 200
+}
+status_effects = {
+    drunk = true
+    delirious = true
+}</code></pre>
+    <p>Qualcuno con parecchia fretta aveva messo questi dati in un JSON ridotto all’osso (era comodo nel momento in cui si stava chiudendo il task). In questo formato sono ammessi solo booleani, numeri in virgola mobile, stringhe, oggetti e array di numeri, e anche il parser è semplicissimo e si scrive letteralmente alla buona in una serata, la faccenda risale a cinque anni fa, quindi si può dire con certezza che nessun Claudio ha subito maltrattamenti durante la realizzazione di questo capolavoro. Anche gli array arbitrari sono vietati e se vi serve una lista di oggetti, create un oggetto le cui chiavi saranno dei GUID.</p>
+    <p>Il divieto sembra una cattiveria dell’autore del formato, ma quel che è cresciuto è cresciuto, e per puro capriccio dell’autore la nostra stringa e l’array di numeri sono considerati monolitici, cioè indivisibili durante il merge, e allora qualsiasi operazione sui dati si riduce ad «assegnare un valore alla tal chiave».</p>
+    <p>E questo significa che due modifiche si fondono sempre in modo prevedibile e se un designer nell’editor ha cambiato <code>stats.health</code>, mentre un altro designer in un altro branch ha fatto qualcosa di poco carino a <code>status_effects.drunk</code>, il merge di entrambe le modifiche non richiede di risolvere conflitti né di aspettare una review. Provate a fare la stessa cosa con un array annidato arbitrario, dove una persona ha inserito un elemento nel mezzo e l’altra ha cancellato il terzo dalla fine, e capirete in fretta perché gli array di oggetti non hanno attecchito in configurazioni del genere.</p>
+    <p>Anche al codice di rete questa limitazione fa bene e l’operazione «assegnare un valore a una chiave» diventa idempotente, cioè la si può inviare, perdere, ritrasmettere e applicare di nuovo senza conseguenze, a differenza di «inserire in un array». Partiamo dal presupposto che i dati di una singola entità siano pochi, le entità tante, e che ci importino sia la memoria sia la velocità, perché mille NPC in un livello, ognuno con la propria scheda o lista di proprietà, o di coppie chiave‑valore, è il nostro caso di lavoro.</p>
+    <h3>L’approccio ingenuo</h3>
+    <p>Si può prendere la STL e descrivere un albero in cui staranno sia stringhe sia array, il che ci dà più o meno questo aspetto:</p>
+<pre style="margin:1.4rem 0"><code>enum class DataType { BOOL, FLOAT, STRING, OBJECT, ARRAY };
+
+struct DataValue
+{
+    DataType type;
+    union {
+        bool b;
+        float f;
+        std::string *s;
+        std::vector&lt;float&gt; *array;
+        std::map&lt;std::string, DataValue&gt; *object;
+    };
+};</code></pre>
+    <p>Ma tutto ciò sta bene solo in teoria, perché all’improvviso la STL vuole delle allocazioni per la faccenda, sia esplicite (<code>new std::string</code>) sia implicite dentro <code>string</code>, dentro <code>vector</code> e dentro ogni nodo di <code>std::map</code>, che per ogni coppia chiave‑valore alloca un nodo separato con tre puntatori e un colore, e vi ritrovate una scheda del personaggio da cinque chiavi che occupa 880 byte, contenendone in realtà soltanto 20:</p>
+<pre style="margin:1.4rem 0"><code>naive : allocs=14000 (14.0/entità)  bytes=880000 (880.0/entità)  lookup=27.0 ns/get</code></pre>
+    <p>Con i volumi di oggi sono spiccioli ridicoli, ma anche così il problema salta comunque fuori quando un personaggio di chiavi del genere ne ha ben più di cento, e meno male se solo un centinaio e non quasi un migliaio. Ed ecco che la vostra std::map dentro l’entità, con la sua disposizione standard in memoria, comincia a pesare davvero sul tempo di frame.</p>
+    <p>Quindi... ci ritroviamo con 880 byte e 14 allocazioni per <code>health</code>, <code>mana</code>, due flag e un nome corto. E per giunta 27 nanosecondi per una lettura sono ancora un ottimo risultato, perché nel mio benchmark tutto quel migliaio di configurazioni da configurare sta interamente in cache e andare davvero in RAM non serve. E per vedere cosa succede quando i dati in cache non ci stanno, bisogna rifare la stessa variante ingenua su centomila componenti... centomila l’ho preso a caso, è solo un bel numero, e anche così era comunque più veloce che nel codice vero del gioco:</p>
+<pre style="margin:1.4rem 0"><code>naive tree : allocs=900000  bytes=54400000 (544 B/entità)
+             accesso sequenziale    =  79..96 ns/get
+             accesso mescolato      = 352..429 ns/get</code></pre>
+    <p>Cioè ci sono serviti quattrocento nanosecondi per scoprire che un povero britanno ha, in questo frame, cento punti ferita. E ora immaginiamo che questi dati vengano elaborati in ordine di distanza dal giocatore, o di priorità di LOD, o nell’ordine in cui li ha sputati fuori il broadcast della fisica, cioè non li otterrete praticamente mai in ordine di indirizzo e l’accesso mescolato in un sistema così non è una stima pessimistica ma la normalità, e poi moltiplicate pure questo tempo per 2–3, perché ci si metteranno di mezzo i sistemi vicini del nostro stesso gioco, che di tanto in tanto lo butteranno fuori dalla cache, cosa che, ancora una volta, nessuno vi dirà finché non andrete voi stessi a guardare con i vostri occhi perché sono calati gli fps.</p>
+    <img src="../../assets/articles/britton-hit-points/02.jpg" alt="" class="post-image" loading="lazy" />
+    <h3>Passo 1: facciamo l’hash delle chiavi</h3>
+    <p>La prima osservazione su un sistema del genere arriva quando lo fissate a lungo nel debugger o nel profiler... Arriva la consapevolezza che le stringhe delle chiavi in sé non ci servono mai, e che noi scriviamo sempre un valore per chiave o leggiamo un valore per chiave, ma non elenchiamo mai le chiavi per mostrarle all’utente, e quindi al posto della stringa si può conservare il suo hash o qualcos’altro, e visto che le chiavi di una singola entità sono poche, possono bastare e avanzare 32, 16 e a volte perfino 8 bit:</p>
+<pre style="margin:1.4rem 0"><code>std::map&lt;unsigned, DataValue&gt; *object;</code></pre>
+    <p>E con un semplice gesto della mano... i jeans si trasformano in eleganti bermuda, cioè sparisce un’allocazione per ogni chiave, e insieme alla stringa se ne vanno tutti i confronti tra stringhe durante la ricerca, e confrontare degli <code>unsigned</code> il processore lo sa fare molto meglio e più in fretta che anche il più corto degli <code>std::string</code>.</p>
+    <p>Ma come sapete tutto si paga, e adesso nel dump di memoria abbiamo <code>0x7a3c91f4</code>, e nessuno vi dirà più che quello era <code>stats.health</code>. Per questo ci creiamo una tabella aggiuntiva «hash → stringa», che nella build di release viene buttata via, mentre in quella di debug scriviamo un po’ di codice che riconverte gli hash in stringhe. Lo si può fare direttamente nel natvis di Visual Studio, e il programmatore medio non se ne accorgerà nemmeno, mentre le collisioni su una manciata di chiavi di una singola entità le sistemeremo a calci ai designer, perché non creino chiavi che collidono.</p>
+    <h3>Passo 2: appiattiamo l’albero</h3>
+    <p>La seconda osservazione arriva dopo una settimana di tentativi di fregare la map della STL e costringerla ad andare più veloce, e quando qualcuno del team propone di conservare non un oggetto ma semplicemente coppie chiave‑valore, viene fuori che l’albero si può appiattire per intero e al posto di</p>
+<pre style="margin:1.4rem 0"><code>name = "The One"
+stats = { health = 100, mana = 200 }</code></pre>
+    <p>cominciamo a conservare</p>
+<pre style="margin:1.4rem 0"><code>name = "The One" &lt;&lt;&lt; questo è già unsigned
+stats.health = 100
+stats.mana = 200</code></pre>
+    <p>E anche la chiave <code>stats.health</code> la rendiamo un <code>unsigned</code>, solo che non ne facciamo l’hash come stringa <code>stats.health</code>, ma a pezzi. Prima separatamente <code>stats</code>, poi separatamente <code>health</code>, poi mescoliamo i due hash con un altro hash furbo e otteniamo una nuova chiave hash unica, ecco la furba matematica degli hash.</p>
+    <p>Ora la gerarchia esiste solo nella testa del designer e nell’editor, e leggere <code>stats.health</code> si può, ma chiedere a una map così «elencami tutto quello che c’è in stats» non si può più. In pratica però questa si rivela una soluzione che funziona, perché il codice sa sempre quale chiave gli serve, mentre l’elenco serve solo all’editor. Tutto si paga, come ricorderete, e quindi nell’editor compare un nuovo schema di dati per le proprietà del personaggio, in compenso l’intero albero delle proprietà si è trasformato in un array piatto:</p>
+<pre style="margin:1.4rem 0"><code>struct Entry
+{
+    unsigned key;
+    DataType type;
+    union {
+        bool b;
+        float f;
+        std::string *s;
+        std::vector&lt;float&gt; *array;
+    };
+};
+
+std::vector&lt;Entry&gt; data;</code></pre>
+    <p>Adesso qui non c’è più alcuna struttura di ricerca, e per trovare una chiave bisogna saltellare linearmente lungo l’array, il che può sembrare un passo indietro e in code review ha un’aria sospetta, finché non misurate i numeri di performance. E i numeri dicono che il passaggio lineare la cache lo adora, e su dimensioni ragionevoli (&lt;1000) supera anche il più veloce<code>std::map</code> con i suoi salti per la memoria. Si potrebbero anche ordinare le chiavi e fare una ricerca binaria, ma su cento voci o meno il trambusto dell’ordinamento costerà più della ricerca stessa.</p>
+<pre style="margin:1.4rem 0"><code>naive      : allocs=14000 (14.0/ent) bytes=880000 (880.0/ent) lookup=27.0 ns/get
+flat AoS   : allocs=6000  ( 6.0/ent) bytes=288000 (288.0/ent) lookup= 1.0 ns/get</code></pre>
+    <p>Ed ecco che i nostri 880 byte sono diventati 288, e le 14 allocazioni 6, il che ci dà un tempo di ricerca con cache calda e cinque chiavi di quasi 1 ns.</p>
+    <img src="../../assets/articles/britton-hit-points/03.jpg" alt="" class="post-image" loading="lazy" />
+    <h3>Passo 3: riscriviamo in SoA</h3>
+    <p>Ora cerchiamo la chiave linearmente, ma in cache insieme alle chiavi vengono tirati su anche <code>type</code> e il valore, che durante la ricerca a dire il vero non ci servono affatto, e per ogni voce <code>Entry</code> da 16 byte tocca trascinarsi dietro byte inutili, cioè tre quarti di ogni cache line letta saranno semplicemente spazzatura, che però dovete caricare comunque. Per questo andiamo avanti e spezziamo l’array di strutture in una struttura di array.</p>
+<pre style="margin:1.4rem 0"><code>std::vector&lt;unsigned&gt;  keys;
+std::vector&lt;DataType&gt;  types;
+std::vector&lt;Value&gt;     values;</code></pre>
+    <p>Adesso durante la ricerca leggiamo solo <code>keys</code>, e in una cache line al posto di quattro voci ne entrano sedici, il che in teoria fa sperare in un’accelerazione di quattro volte, e invece no:</p>
+    <div class="table"><table><thead><tr><th>variante</th><th>tempo di ricerca</th><th>letti</th><th>allocazioni</th></tr></thead><tbody><tr><td>AoS, 16 byte per voce</td><td>90…96 ns</td><td>640 byte, 10 linee di cache</td><td>6 per componente</td></tr><tr><td>SoA, tre <code>std::vector</code></td><td>87…105 ns</td><td>160 byte, 3 linee di cache</td><td>16 per componente</td></tr><tr><td><code>std::map&lt;unsigned,float&gt;</code></td><td>150…163 ns</td><td>—</td><td>—</td></tr></tbody></table></div>
+    <p>In cache entrano quattro volte più dati, ma il tempo non è cambiato, perché era bello solo in teoria, negli articoli sul data‑oriented design. Abbiamo davvero letto 160 byte invece di 640, ma questi 160 byte stanno in tre punti diversi della memoria e i nostri tre <code>std::vector</code> resteranno comunque tre allocazioni indipendenti. Ne viene fuori che abbiamo scambiato un cache miss con tre e la banda risparmiata l’abbiamo restituita sotto forma di viaggi in più verso la memoria.</p>
+    <h3>Passo 4: mettiamo gli array in un solo buffer</h3>
+    <p>Le linee rossa e blu sono proprio il nostro terzo passo, come si suol dire «trova le differenze»</p>
+    <img src="../../assets/articles/britton-hit-points/04.jpg" alt="" class="post-image" loading="lazy" />
+    <p>La linea rossa (AoS) e la blu (SoA su tre vector) procedono appiccicate l’una all’altra per tutto il grafico, ora incrociandosi, ora allontanandosi di qualche punto percentuale. La gialla in alto è il lento <code>std::map</code> come riferimento, e la verde in basso è quello a cui arriveremo un po’ più avanti.</p>
+    <p>Per liberarci di tre allocazioni dovremo separarci dal nostro amato<code>std::vector</code> e farci il nostro non meno amato <code>vector3</code>, con blackjack e squillo. Se guardate come è fatto un vector dentro, sarà qualcosa del genere (semplificando):</p>
+<pre style="margin:1.4rem 0"><code>struct {
+    int capacity;
+    int size;
+    unsigned *data;
+};</code></pre>
+    <p>e quindi i nostri tre vector si possono scrivere come</p>
+<pre style="margin:1.4rem 0"><code>int        capacity;
+int        size;
+unsigned  *keys;
+DataType  *types;
+Value     *values;</code></pre>
+    <p>e notare che <code>capacity</code> e <code>size</code> sono sempre uguali per tutti e tre gli array e cambiano contemporaneamente, quindi ne basta uno di ciascuno per l’intera struttura. Allora anche gli array crescono e vengono riallocati contemporaneamente, e questo ci permette di allocare un solo buffer e disporci dentro i dati uno dopo l’altro:</p>
+<pre style="margin:1.4rem 0"><code>       -----------------------------------
+buffer |   keys   |   types   |  values  |
+       -----------------------------------</code></pre>
+<pre style="margin:1.4rem 0"><code>char *buffer = allocate(capacity * (sizeof(unsigned) + sizeof(DataType) + sizeof(Value)));
+keys   = (unsigned *)buffer;
+types  = (DataType *)(keys + capacity);
+values = (Value *)(types + capacity);</code></pre>
+    <p>Ecco che adesso SoA comincia a mostrare quello che promettono la teoria e gli autori degli articoli sul DoD:</p>
+    <div class="table"><table><thead><tr><th>variante</th><th>tempo di ricerca</th><th>letti</th><th>allocazioni</th></tr></thead><tbody><tr><td>AoS, 16 byte per voce</td><td>90…96 ns</td><td>640 byte</td><td>6</td></tr><tr><td>SoA, tre <code>std::vector</code></td><td>87…105 ns</td><td>160 byte</td><td>16</td></tr><tr><td>SoA in un solo buffer</td><td>55…60 ns</td><td>160 byte</td><td>1</td></tr></tbody></table></div>
+    <p>Adesso abbiamo ottenuto un guadagno di 1.6 x in tempo e una sola allocazione invece di sedici, ed è proprio la nostra linea verde nel grafico qui sopra. I passi 3 e 4 funzionano esclusivamente in coppia, e se introducete solo il primo, spenderete una giornata in refactoring e otterrete zero performance, per giunta uno zero che ha pure aggiunto allocazioni.</p>
+    <h3>La blackboard dell’IA come componente</h3>
+    <p>Prima di andare avanti vale la pena spiegare a cosa serve, in generale, una struttura in cui le chiavi non le decide il programmatore. La scheda del personaggio è il caso più ovvio, quello da cui ho cominciato le modifiche al motore del gioco, ma, a dirla tutta, è raro. La velocità qui ovviamente la guadagniamo sulla lettura dei dati, ma si tratta di percentuali dell’intero tempo di frame.</p>
+    <p>Molto più interessante è rifare la blackboard dell’IA, cioè una mini tabella in cui il personaggio (mostro, NPC) conserva i propri parametri di lavoro correnti. È la stessa identica tabella «chiave → valore» per entità, in cui vivono <code>threat.last_seen_pos</code>, <code>threat.confidence</code>, <code>nav.stuck_timer</code>, <code>squad.role</code>, <code>combat.reload_pending</code> e altre centinaia di chiavi, che durante lo sviluppo vengono aggiunte e buttate via senza toccare il C++. Solo che una tabella così viene letta ogni frame da ogni agente centinaia di volte: il behaviour tree o la macchina a stati a ogni tick interroga la blackboard per decidere se sparare, correre o stare fermo.</p>
+    <p>E qui diventa chiaro perché più sopra ho torturato il benchmark con l’accesso mescolato. Semplicemente duecento agenti non vengono visitati nell’ordine dei loro indirizzi in memoria, ma in ordine di importanza, o di distanza dal giocatore, o secondo le liste distribuite dal task scheduler. Con l’albero ingenuo ogni interrogazione della blackboard costa ~400 nanosecondi, e con venti accessi per tick per agente e duecento agenti si arriva già a un millisecondo e mezzo per frame, spesi esclusivamente a camminare tra i puntatori. Non a prendere decisioni, non a cercare percorsi, ma semplicemente a leggere numeri che stanno già in memoria.</p>
+    <p>Negli articoli precedenti sulla NavMesh e sugli NPC ho mostrato come duecento soldati si piantano davanti allo stesso cancello e come un migliaio di richieste di percorso in più ammazza il frame... Qui è la stessa identica storia, solo che riguarda la memoria. L’algoritmo in sé va bene, è nella consegna dei dati all’algoritmo che muore tutto.</p>
+    <h3>Passo 5: buttiamo via la STL</h3>
+    <p>In <code>Value</code> abbiamo ancora i puntatori ai tipi della STL:</p>
+<pre style="margin:1.4rem 0"><code>std::string        *s;
+std::vector&lt;float&gt; *array;</code></pre>
+    <p>A questo punto la loro utilità è finita, perché tutta la STL è costruita attorno ad allocazioni separate per ogni oggetto. In più qui restano due livelli di indirezione, prima il puntatore a <code>std::vector</code>, poi il puntatore ai dati al suo interno, quindi reinventiamo la ruota e li sostituiamo con equivalenti fatti in casa:</p>
+<pre style="margin:1.4rem 0"><code>struct { char *data; } s;
+struct { int capacity; int size; float *data; } array;</code></pre>
+    <p>Mettiamo tutte le stringhe e tutti gli array di numeri in un unico grande buffer:</p>
+<pre style="margin:1.4rem 0"><code>-------------------------------------------------------------
+| "hello" | [0 1 3] | "mana" | [0 2] | ... libero ......... |
+-------------------------------------------------------------</code></pre>
+    <p>E scriviamo per lui un allocator semplice:</p>
+<pre style="margin:1.4rem 0"><code>struct ValueBuffer { char *p; unsigned capacity; unsigned size; };
+
+void *allocate_memory(ValueBuffer &amp;vb, unsigned size)
+{
+    if (vb.size + size &gt; vb.capacity)
+        return nullptr;                 // il chiamante riallocherà un buffer più grande
+    auto res = vb.p + vb.size;
+    vb.size += size;
+    return res;
+}</code></pre>
+    <p>È un normale bump allocator, che sa solo allocare e non sa liberare, quindi lo spazio nel buffer può finire, ma si scopre che ci si può convivere. C’è anche un piccolo problema, se un valore può cambiare dimensione, per esempio il designer ha corretto il nome da <code>"The One"</code> a <code>"The One (deprecated, non cancellare, chiedere a Vasja)"</code>, e nel vecchio posto non ci sta più, allora tocca allocare un nuovo posto in fondo, e in quello vecchio resta un buco:</p>
+<pre style="margin:1.4rem 0"><code>-------------------------------------------------------------
+| ....... | [0 1 3] | "mana" | [0 2] | "The One (depre..." |
+-------------------------------------------------------------</code></pre>
+    <p>I buchi sono frammentazione, e in un allocator generico sarebbe un problema, ma adesso, tutto sommato, ce ne infischiamo, anche se resta un momento sgradevole. È che di elementi ne abbiamo pochi, e tutti i puntatori a essi li controlliamo noi stessi, quindi possiamo in qualsiasi momento spostare i valori e deframmentare il buffer. Ma non serve nemmeno quello, perché la frammentazione a un certo punto porterà semplicemente all’esaurimento del buffer, il buffer verrà riallocato, e durante la copia i buchi spariranno da soli. Otteniamo la deframmentazione gratis, come effetto collaterale della crescita.</p>
+    <p>Un allocator generico non può farlo, perché non sa chi e da dove punta ai suoi blocchi, mentre noi lo sappiamo. In generale conoscere la struttura dei propri dati è la fonte principale del guadagno in tutta questa magia, ed è per questo che qui è comparso un allocator specializzato che sa fare quello che quello generico non sa fare. E non perché sia scritto in modo più furbo, lì c’è codice da due soldi messo insieme alla buona, ma perché dei propri dati sa tutto.</p>
+    <h3>Passo 6: comprimiamo Value</h3>
+    <p>Adesso tutti i dati dei valori stanno in un solo buffer, e quindi si può fare riferimento a loro non con un puntatore ma con un offset dall’inizio del buffer, e se un puntatore su x64 è 8 byte, l’offset si può fare con un semplice int (4 byte), e con i nostri volumi anche meno, e allora per stringhe e array corti bastano e avanzano perfino 64 KB, cioè offset e dimensione insieme stanno in 32(16) bit:</p>
+<pre style="margin:1.4rem 0"><code>struct Data {
+    uint16_t offset;
+    uint16_t size;
+};
+
+struct Value {
+    union {
+        bool  b;
+        float f;
+        Data  data;   // sia per le stringhe sia per gli array di numeri
+    };
+};</code></pre>
+    <p><code>Value</code> adesso occupa 4 byte invece degli 8 della versione STL, ma la cosa principale qui non è il risparmio, perché ora abbiamo gli offset, che a differenza dei puntatori non vanno ritoccati quando il buffer si sposta, e il buffer si può spostare dove si vuole, o copiare, o comprimere, o perfino scrivere su disco e rileggere in un altro processo a un altro indirizzo, e tutto quello che c’è dentro resterà valido.</p>
+<pre style="margin:1.4rem 0"><code>sizeof: DataValue=16  Entry=16  Value=8  SlimValue=4
+        std::map=16   std::string=32     std::vector=24</code></pre>
+    <h3>Passo 7: fondiamo gli ultimi due buffer</h3>
+    <p>Manca poco... ci restano due buffer, gli header (chiavi e tipi) e i valori (stringhe e array), e ne vorremmo proprio uno solo, per fare le cose per bene fino in fondo. Allora ingenuamente li mettiamo uno dopo l’altro:</p>
+<pre style="margin:1.4rem 0"><code>--------------------------------------------------------
+| Header      | Values     | ....... libero .......... |
+--------------------------------------------------------</code></pre>
+    <p>Ma ingenuamente qui non funziona, e gli header non possono crescere senza spostare i valori, allora diamo a ciascuno un po’ di spazio libero:</p>
+<pre style="margin:1.4rem 0"><code>----------------------------------------------------------
+| Header      | ...libero... | Values     | ...libero... |
+----------------------------------------------------------</code></pre>
+    <p>Ora possono crescere entrambi, ma lo spazio libero viene usato in modo inefficiente e i valori sbattono contro il proprio confine quando agli header resta ancora mezza riserva vuota, allora facciamo un allocator che sa far crescere i dati dai due estremi, <a href="../../en/articles/dancing-with-allocators.html">ne ho già parlato</a>:</p>
+<pre style="margin:1.4rem 0"><code>----------------------------------------------------------
+| Header      | ......... libero ........ |     Values   |
+----------------------------------------------------------</code></pre>
+    <p>I valori li allochiamo non dal basso verso l’alto, ma dall’alto verso il basso, incontro agli header, e adesso lo spazio libero è comune, e riallocare il buffer serve solo quando i due si incontrano a metà. È la stessa idea dello stack che cresce incontro allo heap, che nei programmi grandi potete vedere nel debugger, solo locale per un compito specifico.</p>
+    <h3>Cosa ci ha dato tutto questo</h3>
+<pre style="margin:1.4rem 0"><code>naive      : allocs=14000 (14.0/ent) bytes=880000 (880.0/ent) live=880000
+flat AoS   : allocs=6000  ( 6.0/ent) bytes=288000 (288.0/ent) live=128064
+SoA        : allocs=16000 (16.0/ent) bytes=240000 (240.0/ent) live=110032
+one buffer : allocs=1000  ( 1.0/ent) bytes=64000  ( 64.0/ent) live=64000
+           : clonazione tramite memcpy = 0.5 ns/componente</code></pre>
+    <div class="table"><table><thead><tr><th>variante</th><th>allocazioni</th><th>memoria</th><th>sequenziale</th><th>mescolato</th></tr></thead><tbody><tr><td>albero ingenuo</td><td>900 000</td><td>544 B/entità</td><td>79…96 ns</td><td>352…429 ns</td></tr><tr><td>un solo buffer</td><td>100 000</td><td>64 B/entità</td><td>4.1…5.9 ns</td><td>9.4…10.1 ns</td></tr></tbody></table></div>
+    <p>544 byte sono diventati 64, nove allocazioni una sola, 350–430 nanosecondi sono diventati 9,5. Cioè il guadagno è stato di circa quaranta volte proprio sul tipo di accesso che in un gioco vero avviene davvero.</p>
+    <img src="../../assets/articles/britton-hit-points/05.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Le linee tratteggiate (accesso nell’ordine di allocazione) stanno sui due‑tre nanosecondi e non crescono affatto, per quanti componenti si aggiungano, perché leggere linearmente il processore lo sa fare praticamente gratis. Quelle continue crescono, ma lentamente, e a duecentomila si fermano a dieci nanosecondi contro i seicento dell’albero.</p>
+    <p>Ma più interessante delle tabelle e dei grafici è quello che abbiamo ottenuto gratis nel gioco vero, già dopo l’introduzione. Adesso il componente non contiene puntatori, quindi è diventato completamente rilocabile e ora la scheda del personaggio si può duplicare con un normale <code>memcpy</code>, a che diavolo serva non l’abbiamo ancora capito, ma è una cosa molto interessante.</p>
+    <p>E poi si è ridotto il tempo di salvataggio, perché, come avrete capito, ora anche lì basta scrivere il buffer su disco, e il tempo di caricamento è migliorato, perché abbiamo tolto il codice di serializzazione, e il <code>Serialize(Archive&amp;)</code> per ogni campo.</p>
+    <p>Anche per il multiplayer si è rivelata una soluzione azzeccata, adesso lo snapshot dello stato dei singoli oggetti è semplicemente un buffer, e lo snapshot dello stato del tick precedente è un altro buffer, e tenere una storia di venti tick per la lag compensation all’improvviso diventa una questione di un tratto lineare di memoria, non di architettura e di un database a parte. E visto che tutte le operazioni sui dati si sono ridotte ad «assegnare un valore a una chiave», il delta tra due snapshot si può calcolare semplicemente scorrendo due array di chiavi.</p>
+    <p>Ma tutto si paga... l’aritmetica sulla memoria grezza fa paura, non ci si abitua subito e a un designer non insegnerai mai a leggerla, ti distrai per un mese e tocca reimparare tutto. Per questo bisogna scrivere tool e viewer aggiuntivi che sbroglino tutto ciò, ma una volta abituati a leggere la memoria non annotata, capite all’improvviso che è più semplice di una <code>std::map&lt;std::string, std::vector&lt;std::string&gt;&gt;</code>, in cui non si capisce nemmeno quanta memoria state tenendo e dove.</p>
+    <h3>Come appare tutto questo nei grandi motori</h3>
+    <p>Se vi sembra che tutto quanto descritto sia roba esotica da motore fatto in casa, vi sbagliate... Come si suol dire, è già stato tutto rubato prima di noi e bastava leggersi i sorgenti di Unreal. In Unreal <code>FName</code> è il passo 1, quando la stringa sta in una tabella comune e nelle strutture si conserva il suo indice, e il confronto tra nomi diventa un confronto tra numeri. <code>FInstancedStruct</code> tiene una struttura arbitraria per valore insieme a un puntatore al suo <code>UScriptStruct</code>, cioè senza un oggetto‑involucro separato per ogni istanza. <code>FArchive</code> con il suo <code>&lt;&lt;</code> è un tentativo di fare il passo 7 a mano per ogni campo, ma la serializzazione generica serve quando i dati sono imbottiti di puntatori e non si possono spostare con un semplice <code>memcpy</code>.</p>
+    <p>In Unity DOTS c’è anche tutto questo e <code>IComponentData</code> deve essere una struttura non gestita e sta in un chunk di dimensione fissa insieme a un centinaio di suoi simili, cioè sono i passi 2–4 sotto forma di requisito del compilatore. <code>DynamicBuffer&lt;T&gt;</code> sarà un array di lunghezza variabile che vive nello stesso chunk, finché resterà piccolo. E <code>BlobAssetReference</code> al suo interno usa offset relativi al posto dei puntatori, il che ripete il passo 7 e con la stessa motivazione, cioè che il blob deve caricarsi dal disco così com’è e funzionare a qualsiasi indirizzo.</p>
+    <h3>Il problema di fondo non è cambiato</h3>
+    <p>Vent’anni fa sulla PS2 i programmatori disponevano a mano i dati nei quattro kilobyte di scratchpad, perché altrimenti il processore non faceva in tempo a prenderli dal DMA. Oggi abbiamo 64 gigabyte e un allocator che non c’è bisogno di scrivere da soli, ma il problema è lo stesso e bisogna disporre i dati in modo che il processore li legga linearmente e vada in memoria il meno spesso possibile. Sono cambiati solo la scala e il tempo di frame, e adesso bisogna stare nei 16 ms, che nessuno nota finché i frame non diventano dieci al secondo.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-perf"><a href="hotpath-cold-cache-warm.html">Tieni l’hot path al fresco e la cache al caldo</a><div class="pmeta"><span>7 novembre 2026</span><span>15 min</span></div></li>
+      <li class="lane-perf"><a href="console-memory.html">Come funziona la memoria nelle console di gioco</a><div class="pmeta"><span>5 maggio 2026</span><span>22 min</span></div></li>
+      <li class="lane-perf"><a href="redundant-computations.html">Calcoli ridondanti</a><div class="pmeta"><span>6 aprile 2026</span><span>12 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>
