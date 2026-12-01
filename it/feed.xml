@@ -7,6 +7,14 @@
   <language>it</language>
   <atom:link href="https://dalerank.github.io/it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Dove altro si può mentire al giocatore</title>
+    <link>https://dalerank.github.io/it/articles/lie-to-players.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/it/articles/lie-to-players.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>La seconda serie di trucchi con cui un gioco mente in silenzio al giocatore per il suo stesso bene. Perché il caso onesto sembra rotto, come i pity timer e il PRD di Warcraft III piegano le probabilità, dadi di danno e true hit, Poisson disc sampling al posto degli alberi ammucchiati, l’AI Director di Left 4 Dead, attack token e legge di Lanchester, una guardia che onestamente non sa dove sei, DDA e un avversario che si lascia battere, spawn fuori dal campo visivo, hitbox, hit stop e IK dei piedi, e dove passa il confine della buona bugia. Con esempi interattivi.</description>
+  </item>
+  <item>
     <title>Come Pharaoh viveva in 16 megabyte di memoria</title>
     <link>https://dalerank.github.io/it/articles/pharaoh-16mb.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/it/articles/pharaoh-16mb.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Wed, 22 Apr 2026 09:00:00 +0000</pubDate>
     <category>C++</category>
     <description>Il lookup dei nomi semplice (unqualified) e qualificato in C++: perché un namespace e una variabile locale con lo stesso nome convivono, il nascondimento dei nomi e di interi overload set nell&#x27;ereditarietà, l&#x27;ambiguità dell&#x27;ereditarietà a diamante, la regola dello using-namespace nel qualified lookup e le differenze storiche tra GCC, Clang e MSVC.</description>
-  </item>
-  <item>
-    <title>Anche i compilatori si confondono con i nomi</title>
-    <link>https://dalerank.github.io/it/articles/compilers-confused-names.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/it/articles/compilers-confused-names.html</guid>
-    <pubDate>Tue, 14 Apr 2026 09:00:00 +0000</pubDate>
-    <category>C++</category>
-    <description>Il name lookup in C++: identificatori, unqualified-id, qualified-id, template-id e il «nome terminale», la storia dell&#x27;ADL (Koenig lookup) dal conflitto dei namespace alla soluzione di Koenig, il two-phase lookup nei template e perché GCC, Clang e MSVC si sono storicamente comportati in modo diverso.</description>
   </item>
 </channel>
 </rss>

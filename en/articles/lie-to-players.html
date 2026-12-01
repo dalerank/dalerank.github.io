@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Where Else You Can Lie to the Player — dalerank</title>
+<meta name="description" content="Pity timers and PRD, damage dice, AI directors, attack tokens, DDA, off-screen spawns, hitboxes, hit stop and foot IK: where else a game bends the rules in the player’s favour, and where that lying has to stop." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/lie-to-players.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/lie-to-players.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/lie-to-players.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/en/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content="https://dalerank.github.io/en/articles/lie-to-players.html" />
+<meta property="og:title" content="Where Else You Can Lie to the Player — dalerank" />
+<meta property="og:description" content="Pity timers and PRD, damage dice, AI directors, attack tokens, DDA, off-screen spawns, hitboxes, hit stop and foot IK: where else a game bends the rules in the player’s favour, and where that lying has to stop." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/lie-to-players/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articles</a><a href="../index.html#books">Books</a><a href="../index.html#topics">Topics</a><a href="../about.html">About</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/lie-to-players.html">RU</a><i>/</i><a class="on" href="lie-to-players.html">EN</a><i>/</i><a href="../../it/articles/lie-to-players.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Support</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-design" href="../topics/game-design.html">Game design</a><h1>Where Else You Can Lie to the Player</h1><div class="ameta"><span>Dec 1, 2026</span><span>13 min</span></div></div>
+  <article class="prose">
+    <video class="post-image" src="../../assets/articles/lie-to-players/01.mp4" poster="../../assets/articles/lie-to-players/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>This is the second part of the assorted tricks, hacks and interesting mechanics I remembered while writing <a href="coyote-time.html">the article about “coyote time”</a>, but back there it seemed like such a small and almost innocent trick, one that lives somewhere on the edge of a platform and never shows up anywhere else. In reality it is only the most visible bit of a fairly big game-dev kitchen, because in randomness, in enemy behaviour, in hitboxes and even in exactly where a character’s feet are standing you have to make all sorts of allowances, not out of spite, but simply because an honest simulation feels worse than a tweaked one. The player doesn’t see the formulas, but he does see the consequences, and the consequences often look unfair, and no amount of explaining about a correct random number generator will talk the player out of the idea that the game is cheating.</p>
+    <p>The funnier part is when the complaints land precisely on the honest systems, and if you have ever read the forums of any game with loot drops, you have certainly seen threads along the lines of “the 10% chance is a lie, I killed the boss forty times and got nothing”. And then the author of that thread starts review-bombing with his feelings about how things ought to work, but his conclusions are wrong, because with an honest 10% forty misses in a row happen to roughly one player in seventy, and you have, say, a hundred thousand players, and so there he sits, miserable, among his seventy comrades in “random”, feeling sad.</p>
+    <p>Sid Meier once told the story of how Civilization players refused to accept honest combat odds, and a loss at 3 to 1 in their favour was perceived as cheating, because the player believes that if it’s 3 to 1, then every other battle will go his way. Just accept it, when people see numbers in games, they always read them in their own favour. And in the end Civ had to tweak the odds so that they matched not the math but people’s expectations.</p>
+    <hr />
+    <h3>Lying about randomness</h3>
+    <p>People are very bad at understanding what randomness is, and this is not the people’s problem but the game developers’, and it is a long-known fact from psychology. We expect a random sequence to be “shuffled in our favour”, with no long streaks, no clumps, no repeats. Except real randomness works the exact opposite way, and “honestly” produces streaks, clumps and repeats simply because it doesn’t care what came before, which is why almost any random generator in a game that is supposed to feel fair is actually tweaked in the player’s favour. Why? Because people want to win.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/02.mp4" poster="../../assets/articles/lie-to-players/02.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>The simplest and most common trick is when an item says it has a 10% drop chance, and the “correct” implementation looks like this:</p>
+<pre style="margin:1.4rem 0"><code>bool RollDrop(float chance) {
+    return Random01() &lt; chance;
+}</code></pre>
+    <p>But such a roll has no memory, and it doesn’t know that the player has already missed thirty times in a row, and on the thirty-first try he again gets the same 10%, while the probability of a streak of N misses in a row falls exponentially but never reaches zero. If you run a hundred thousand rolls, the worst miss streak will be somewhere around 70–80, and for the player who got that streak your game will forever remain “broken”.</p>
+    <p>A pity timer solves this by counting misses, so that after a certain threshold the chance starts to grow, and at some point the drop becomes guaranteed. Gacha games turned this into a system with soft pity, where the chance shoots up after a few dozen attempts, and hard pity, where the item is guaranteed to drop on the 90th attempt if it hasn’t dropped earlier. The 90 didn’t come out of thin air either, it is the limit of “human expectation”, taken from analysing the slot machines that bring casinos the most income. Here is roughly how it looks:</p>
+<pre style="margin:1.4rem 0"><code>float PityChance(int misses) {
+    if (misses + 1 &gt;= hardPity) return 1.0f;
+    if (misses &lt; softPityStart)  return baseChance;
+    float t = float(misses - softPityStart + 1) / float(hardPity - 1 - softPityStart);
+    return baseChance + (1.0f - baseChance) * t;
+}</code></pre>
+    <p>Pity lies to the player by making wins more frequent, and the real drop rate under such a rule is higher than the one written in the item description. In the example with 10% on screen, the chance growing after the eighth miss and a guarantee on the eighteenth attempt, the real chance comes out at about 14%, and the worst miss streak over a hundred thousand rolls is cut down to 16 instead of the honest die’s 78.</p>
+    <p>There are smarter variants too, like the one invented for Warcraft III that is still alive and well in Dota 2. This gacha is called pseudo-random distribution, PRD, and the chance on the N-th attempt after the last success equals C × N (the blue column), where C is chosen so that the average matches the stated chance. So for an item with 10% (the constant is roughly 0.01475), the first hit after a crit has only a one and a half percent chance to crit again, while the tenth is already at almost 15%, and players consider it one of the fairest random systems around.</p>
+<pre style="margin:1.4rem 0"><code>float PrdChance(int misses) {
+    return min(1.0f, C * float(misses + 1)); // C = 0.01475 for 10%
+}</code></pre>
+    <p>PRD is good because it is “humanly honest” on average, and if you count over a long distance you get those very same 10%. But it produces almost no long streaks in either direction, neither streaks of failures nor streaks of successes, and a hundred thousand rolls give a worst miss streak of about 30, which is why players consider it truthful.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-pity-timer.html" target="_blank" rel="noopener">Try it yourself</a>: three players roll the same die, and with Pity and PRD the chance grows with every miss.</p>
+    <h3>Damage dice and true hit</h3>
+    <p>The second source of the feeling that randomness is unfair is the shape of the distribution itself. Take, for example, weapon damage (1–12) and make it honest, with a single d12 roll, then the average damage will be 6.5 and every value from 1 to 12 will come up equally often, meaning a hit for one point will happen on every twelfth swing. But a 1 is a fail, and the player will definitely remember it and say the game is unfair, so we roll 2d6 instead, getting almost the same range, but now the average is 7 and the distribution turns into a triangle where a one never comes up and a two comes up once in thirty-six, that is, three times less often than a 1 on a d12. Is that fair? Go ask the D&amp;D crowd which is fairer, 2d6 or 1d12.</p>
+    <p>But this isn’t lying yet, we simply picked the right formula and explained it to the player properly, and the lying starts in Fire Emblem, where starting with Binding Blade the game shows a hit chance of, say, 70%, but under the hood rolls not one random number from 0 to 99 but two, and takes their average:</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/03.mp4" poster="../../assets/articles/lie-to-players/03.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>The average of two uniform numbers gravitates toward the middle, so high chances get even higher and low ones even lower, which is why at 70% on screen the real chance to hit is about 82%. The game’s community calls this true hit, and the developers never wrote about it publicly, because the player intuitively overestimates high chances and underestimates low ones anyway, and the system simply plays along with your expectations, which is probably why winning there is so much fun, and a miss at 90% still happens, but so rarely that the player forgives it.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-dice-true-hit.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Why honest randomness looks broken</h3>
+    <p>Now about the space you pick your random numbers in. Say you need to scatter trees, chests or enemy spawn points across a map, and you do it the obvious way and simply take a random x and a random y.</p>
+    <p>Except the result almost always looks bad, somewhere three trees have stuck together into a single bush, and right next to them there’s a huge empty clearing, and if you show such a map to a player he will say the generator is broken. Meanwhile the generator is absolutely, crystal-clear honest, this is what real uniform randomness is, it just doesn’t look the way we imagine it.</p>
+    <p>This exact story happened to Spotify, when users started complaining that shuffle wasn’t random because songs by the same artist played back to back, so the engineers had to make the shuffle less random so that it would feel more random.</p>
+    <p>In space this problem is solved with Poisson disc sampling, and we still throw points at random but discard the ones that land closer than a given distance to the ones already placed. In the most naive version this is just “keep throwing until you hit a free spot”, and the fast version with a grid and an active list was described by Robert Bridson in 2007.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/01.mp4" poster="../../assets/articles/lie-to-players/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>In the example with 60 trees, honest randomness gives on average twelve stuck-together pairs and Poisson gives zero, and yet almost everyone calls the second forest “more random”, and if you ask a person to place the trees “any old way” themselves, they will almost always draw something very similar to Poisson, because nobody puts trees on top of each other when depicting randomness.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-poisson.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Storyteller and the director</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/05.mp4" poster="../../assets/articles/lie-to-players/05.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>The last and biggest trick in this group concerns not individual rolls but when anything happens at all. Any game with enemy waves, raids, events or disasters has a scheduling question, and the “honest” answer to it looks like a Poisson process, where every second something happens with some probability, regardless of what happened before.</p>
+<pre style="margin:1.4rem 0"><code>void Tick() {
+    if (Random01() &lt; wavesPerSecond)
+        SpawnWave();
+}</code></pre>
+    <p>But the problem with an “honest” Poisson process is the same as with a memoryless die, it doesn’t know that the player has just fought off a big wave and has twenty percent health left, so sometimes two big waves arrive back to back, and sometimes the player stands around for a minute and a half and nothing happens. Within a single match the player manages to complain both that “the game is unfair” and that “it’s boring”.</p>
+    <p>Left 4 Dead solved this with the AI Director, which tracks the players’ “intensity”, how much damage they took, how many enemies are around them, how close someone came to dying, and hands out events in phases: build-up, peak, fade and respite. RimWorld turned the same idea into a whole feature where you choose a storyteller, and Classic hands out events along a rising curve with pauses, while Randy does almost honest randomness, yet players are convinced that with Randy it almost always hurts.</p>
+<pre style="margin:1.4rem 0"><code>void DirectorTick() {
+    float tension = aliveEnemies * kAlive + recentDamage * kDamage;
+    if (now &lt; relaxUntil) return;                       // respite
+    if (tension &gt;= peakTension) {                       // peak, ease off
+        relaxUntil = now + relaxTime;
+        return;
+    }
+    if (now - lastWaveTime &gt; maxCalmTime) {             // too quiet
+        SpawnWave();
+        return;
+    }
+    float headroom = 1.0f - tension / peakTension;
+    if (Random01() &lt; wavesPerSecond * boost * headroom)
+        SpawnWave();
+}</code></pre>
+    <p>The director doesn’t make the game easier in terms of enemy count and even hands out more waves than the honest stream, but with the same weak bot player the honest stream loses the base in every seventh run and the director in just one, removing the moments when four or more enemies break through to the base at once. The director doesn’t reduce the load, it changes its schedule, and a player who has played with the director is sure that everything was random. Again, all of this came from the management theory of casinos and poker tables, when they noticed that people who were given a breather after a loss left, on the whole, one and a half times more money than those who lost several games in a row, and so the dealers were told to deal stronger cards to the “weak” players.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-storyteller.html" target="_blank" rel="noopener">Try it here</a></p>
+    <h3>Attack tokens and Lanchester’s law</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/06.mp4" poster="../../assets/articles/lie-to-players/06.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Now imagine any third-person action game where the player fights a crowd of melee enemies. If you make everything honest, each enemy walks up and hits as soon as it can, and the player facing eight enemies doesn’t survive a couple of seconds and hurls his mouse at the monitor, complaining about a balancing bug, but alas, math is a harsh mistress.</p>
+    <p>In 1916 Frederick Lanchester showed that in a battle where everyone shoots at everyone, an army’s strength grows as the square of its size, so eight enemies against one hero are not eight but sixty-four times stronger. Eight enemies dealing 7 damage per 1.4-second attack cycle make about 40 damage per second against a hero with 100 health, so an honest fight is over in two and a half seconds... math is harsh.</p>
+    <p>That’s why all games with crowds of enemies use attack tokens, or the “kung-fu circle”, where there is a limited number of attack tokens and only an enemy holding a token may strike, while the rest circle around, growl, wind up and generally act menacing, but don’t attack. After striking, the enemy gives the token back, and it goes to whoever has waited the longest, which is what Batman Arkham, Assassin’s Creed and many other games do, where a fight with a crowd looks spectacular and still stays beatable.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/07.mp4" poster="../../assets/articles/lie-to-players/07.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void AssignTokens() {
+    int holders = CountEnemiesWithToken();
+    auto waiting = EnemiesWithoutToken();
+    SortByWaitTimeDescending(waiting);
+    for (Enemy* e : waiting) {
+        if (holders &gt;= maxTokens) break;
+        e-&gt;hasToken = true;
+        e-&gt;waitTime = 0;
+        ++holders;
+    }
+}
+
+void EnemyAfterAttack(Enemy* e) {
+    e-&gt;hasToken = false;     // give up our turn
+    e-&gt;ReturnToRing();
+}</code></pre>
+    <p>The enemies are the same, the damage is the same, the speed is the same, only the queue has changed, and with two tokens the damage ceiling drops from forty to ten per second, but the player doesn’t see the queue, he sees eight enemies around him and feels that he is fighting a crowd and... heroically winning.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-attack-tokens.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>The guard who honestly doesn’t know</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/08.mp4" poster="../../assets/articles/lie-to-players/08.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>With enemies in stealth games the situation is the reverse, and if a guard loses sight of the player, the developer has two solutions (both bad). The first is that the guard goes to the last place he saw the player, looks around and forgets about him, which looks dumb, because the player slips around a corner and feels like a ninja. The second is that the guard simply knows where the player is, since the game knows it, and walks straight to him through every turn, which looks like blatant cheating, and the player notices that too.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/09.mp4" poster="../../assets/articles/lie-to-players/09.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>So a good solution (not the best, just good) makes it look as if the guard is reasoning (this is called a possibility map or occupancy map), where we keep on a grid the probability that the player is in each cell. At the moment the player disappears from view, all the probability is concentrated at the last known point, and then every tick it “spreads” to the neighbouring walkable cells, because the player could have taken a step, while all the cells the guard can currently see are zeroed out, since if the player were there the guard would have seen him.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/10.mp4" poster="../../assets/articles/lie-to-players/10.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void DiffuseBelief(Grid&amp; belief, const VisibleSet&amp; seen) {
+    Grid next = Zero();
+    for (Cell c : belief.Cells()) {
+        auto ns = OpenNeighbours(c);
+        float share = belief[c] / (ns.size() + 1);
+        next[c] += share;
+        for (Cell n : ns) next[n] += share;
+    }
+    for (Cell c : seen) next[c] = 0.0f;   // you're not there, or I'd have seen you
+    Normalize(next);
+    belief = next;
+}</code></pre>
+    <p>After that the guard heads to where the probability is highest, adjusted for distance, and crosses out everything he sees along the way, which looks like a very believable search, as he peeks into the corridors you could have gone down, checks the rooms one by one, and sometimes guesses right, but guesses honestly.</p>
+    <p>Alien: Isolation took a third path and built a two-level system where the director knows where the player is and every now and then hints the direction to the Alien, while the Alien itself searches with its own senses, so there is lying there, but it is dosed and hidden.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-possibility-map.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h2>DDA, or the opponent who lets you win</h2>
+    <img src="../../assets/articles/lie-to-players/11.jpg" alt="" class="post-image" loading="lazy" />
+    <p>The next trick is more interesting and is once again built on knowing psychology, and people turn out to be very predictable, far more predictable than they think, especially when they try to act randomly, alternating, avoiding repeats, and still falling for the same patterns.</p>
+    <p>The classic way to exploit this is described in Ian Millington’s book on game AI and is called an N-gram predictor, where we remember the player’s last N (usually no more than 8) actions and count what he usually does after such a sequence.</p>
+<pre style="margin:1.4rem 0"><code>int PredictNext(const History&amp; h) {
+    for (int len = order; len &gt;= 0; --len) {
+        auto ctx = h.Last(len);
+        if (auto counts = table.Find(ctx); counts &amp;&amp; counts-&gt;Total() &gt; 0)
+            return ArgMax(*counts);          // the most frequent next move
+    }
+    return RandomMove();
+}</code></pre>
+    <p>In the example with three lanes, where a shooter tries to hit the player, a third-order n-gram very quickly starts guessing the moves, and the shooter at “full power” becomes unbearable. This is where dynamic difficulty adjustment, DDA, comes into play, which knows the same thing the predictor knows but deliberately shoots wide to keep the hit rate around a target value.</p>
+<pre style="margin:1.4rem 0"><code>void AfterRound(bool playerWasHit) {
+    float error = RecentHitRate() - targetHitRate;
+    mercy = Clamp(mercy + error * gain, 0.0f, 1.0f);
+}
+
+int ChooseShot() {
+    int predicted = PredictNext(history);
+    if (Random01() &lt; mercy)
+        return AnyLaneExcept(predicted);    // I know where you're going, and I miss
+    return predicted;
+}</code></pre>
+    <p>Similar systems were hidden in a great many games, starting with the early Resident Evil games (quietly changing enemy damage, accuracy and aggression) depending on how you play, or Crash Bandicoot, which after several deaths in a row started cutting you some slack at the start of a level, or Mario Kart, which hands the players at the tail of the race better items than the leaders. Nobody tells the player about it, because the game would immediately be branded a cheat, and the very idea that “the game is letting you win” ruins the joy of victory. But beating an opponent who misses feels exactly the same as beating a sniper.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-dda.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h2>Spawning out of sight</h2>
+    <p>This trick is really simple, but without it the sense of a coherent world falls apart, so when the game needs to create a new enemy and the honest implementation picks a random free point on the map, sometimes that point turns out to be right in front of the player’s eyes. Then the enemy simply appears out of thin air, and instead of a living world the player suddenly sees stage scenery assembling itself around him.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/12.mp4" poster="../../assets/articles/lie-to-players/12.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>For this the game computes the player’s visibility polygon, that is, the area he can see taking walls into account, and places enemies only outside it, and it works the other way round too, if there are too many enemies and one has to go, you remove one the player can’t see, otherwise you get an unpleasant vanishing act. Left 4 Dead, by the way, does exactly this, and the special infected appear where the survivors aren’t looking, so it feels like they’ve just come round a corner.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-spawn-sight.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Hitboxes</h3>
+    <p>A hitbox is the shape with which a character collides with the world, and it almost never matches reality, and the most vivid example here is a bullet hell like Touhou, where the player’s ship is drawn the size of a decent coin while its hitbox is a few pixels in the centre, and the game even shows you that dot when you slow down. If you make the hitbox match the sprite, the player will keep dying from bullets that brushed the edge of a wing, and every such death will feel unfair, because “it didn’t even touch me”.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/13.mp4" poster="../../assets/articles/lie-to-players/13.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>bool PlayerHit(const Bullet&amp; b) {
+    return Distance(b.pos, player.pos) &lt; coreRadius + b.radius; // not spriteRadius
+}
+
+bool Collect(const Pickup&amp; p) {
+    return Distance(p.pos, player.pos) &lt; spriteRadius + magnetBonus;
+}</code></pre>
+    <p>The damage hitbox is smaller than the sprite, while the pickup radius for coins and power-ups is bigger, and a player who flew a pixel away from a bullet and grabbed a coin he never actually reached feels like a dodging genius. Touhou even turned this into the graze mechanic, where bullets that whizz past by a hair earn you points.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/14.mp4" poster="../../assets/articles/lie-to-players/14.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-hitboxes.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Hit stop</h3>
+    <p>Hit stop, also known as hitlag, is freezing the game for a few frames at the moment of impact. Say a sword hits an enemy, and for 50–100 milliseconds both the sword and the enemy stop, and then the animation carries on, and if you look frame by frame it seems as if the game “hung” for a second, but in motion this effect reads as resistance, as if the sword bit into something, and the blow feels heavier. Fighting games have used this trick for decades, and Masahiro Sakurai has talked a lot about how hitlag was turned into a mechanic of its own that grows with the strength of the hit.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/15.mp4" poster="../../assets/articles/lie-to-players/15.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void OnHit(Attacker&amp; a, Target&amp; t, float damage) {
+    t.hp -= damage;
+    float freeze = BaseHitStop + damage * HitStopPerDamage;
+    a.localTimeFrozen = freeze;   // freeze only those involved in the hit
+    t.localTimeFrozen = freeze;
+    camera.Shake(0.15f);
+    t.Flash(Color::White, 0.06f);
+}
+
+void Update(Entity&amp; e, float dt) {
+    if (e.localTimeFrozen &gt; 0) { e.localTimeFrozen -= dt; return; }
+    e.Animate(dt);
+}</code></pre>
+    <p>On its own, hit stop changes neither the damage nor the length of a fight to any noticeable degree, and if a strike lasts eighteen frames, a four-or-five-frame freeze adds next to nothing to the time. But if you put two identical strikes side by side, one with the freeze and one without, most people will confidently say the first one is stronger, and on top of that people usually add camera shake, a white flash, knockback and particles, and the industry calls all of this together “juice”, even though it has no effect on damage whatsoever.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-hit-stop.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Feet and IK</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/16.mp4" poster="../../assets/articles/lie-to-players/16.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>And the last trick concerns something the player looks at more often than he thinks, the character’s feet. Physically almost any character in a game is a capsule, a vertical cylinder with rounded ends that slides through the world and never tilts. The walk animation was made by an animator on a flat floor, and as long as the character walks on a flat surface nobody cares, since everything works anyway, but the moment he steps onto stairs or a slope it turns out that one leg is hanging in the air and the other is sinking into the ground, because the capsule rests on the highest point beneath it and the animation has no idea that the floor has suddenly tilted.</p>
+    <p>Foot IK fixes this not by changing the physics but simply by swapping what the player sees. For each leg we find a point on the real ground, put the foot there and solve two-bone inverse kinematics, thigh and shin, with the law of cosines to get the knee position. And so that the lower foot can actually reach the ground, the pelvis drops a little.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/17.mp4" poster="../../assets/articles/lie-to-players/17.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void SolveLeg(Vec2 hip, Vec2 target, float l1, float l2, Vec2&amp; knee) {
+    float d = min(Length(target - hip), l1 + l2 - eps);
+    float base = Angle(target - hip);
+    float off  = acos((l1 * l1 + d * d - l2 * l2) / (2.0f * l1 * d));
+    knee = hip + FromAngle(base + off * bendSign) * l1;   // knee forward
+}
+
+void UpdateFeet() {
+    for (Foot&amp; f : feet) {
+        if (f.planted &amp;&amp; DistanceBehindHip(f) &gt; stride * 0.5f &amp;&amp; !OtherFootStepping(f))
+            f.StepTo(GroundAt(hip.x + dir * stride * 0.5f));  // step only when needed
+    }
+    hip.y = LowestHipThatReaches(feet, idleHipHeight);
+}</code></pre>
+    <p>A separate point is that a foot standing on the ground must not slide, and until the character needs to take the next step (which is exactly why legs in a good implementation behave like legs and not like an animation) it stays pinned to a point. The capsule meanwhile keeps gliding forward, we have simply lied to the player about where the foot should really be right now.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-foot-ik.html" target="_blank" rel="noopener">Try it yourself</a></p>
+    <h3>Where the line is</h3>
+    <p>If you put all these tricks together, you can see that they share one property, none of them makes the game unfair to the player, quite the opposite, almost all of them make it feel “more natural” from the player’s point of view. But the line is crossed where the lie starts working against the player, or when the player notices it, and the all-knowing guard gives himself away instantly, breaks the illusion of the world and cheapens the victory. Good lying in games is always invisible and always on the human’s side, we are used to thinking that a game is a system of rules and the player is the one who carries them out, but if you make everything honest and correct, the player will keep losing and complain that the game was unfair. As the immortal Lord Gaben used to say, if you want kitten pies... you’ll have to catch the ingredients yourself.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="More on this topic">
+      <h2>More on this topic</h2>
+      <ul>
+      <li class="lane-design"><a href="cheating-the-server.html">How to Cheat the Server a Little</a><div class="pmeta"><span>Nov 8, 2026</span><span>22 min</span></div></li>
+      <li class="lane-design"><a href="dont-make-npc-smarter.html">Don’t Make NPCs Smarter Than the Player</a><div class="pmeta"><span>Nov 8, 2026</span><span>15 min</span></div></li>
+      <li class="lane-design"><a href="gate-problem.html">The Gate Problem</a><div class="pmeta"><span>Nov 8, 2026</span><span>11 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">All articles</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — built and hosted on GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/en/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>

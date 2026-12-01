@@ -7,6 +7,14 @@
   <language>ru</language>
   <atom:link href="https://dalerank.github.io/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Где еще можно обманывать игрока</title>
+    <link>https://dalerank.github.io/articles/lie-to-players.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/articles/lie-to-players.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Геймдизайн</category>
+    <description>Вторая часть трюков, которыми игра потихоньку врёт игроку ради его же удовольствия. Почему честный рандом выглядит сломанным, как pity timer и PRD из Warcraft III подкручивают шансы, кубики урона и true hit, Poisson disc вместо слипшихся деревьев, AI-директор из Left 4 Dead, attack tokens и закон Ланчестера, охранник, который честно не знает, где игрок, DDA и противник, который поддаётся, спавн вне поля зрения, хитбоксы, hit stop и ноги на IK — и где проходит граница хорошего вранья. С интерактивными примерами.</description>
+  </item>
+  <item>
     <title>Как Фараон жил в 16 мегабайтах памяти</title>
     <link>https://dalerank.github.io/articles/pharaoh-16mb.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/articles/pharaoh-16mb.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Wed, 10 Jun 2026 09:00:00 +0000</pubDate>
     <category>Ремесло</category>
     <description>Почему страна, проектировавшая «Буран», Ту-160 и атомные ледоколы, не сделала массовую игру уровня Запада: игра как большая инженерная задача, откуда берутся талантливые разработчики, арифметика на пальцах по соцблоку, глобальный «пылесос талантов» Кремниевой долины, обзор постсоветского игродева от «Тетриса» и «Вангеров» до S.T.A.L.K.E.R., Atomic Heart и War Thunder — и почему «русский Unreal» по щелчку не сделать.</description>
-  </item>
-  <item>
-    <title>Менеджер ресурсов</title>
-    <link>https://dalerank.github.io/articles/resource-manager.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/articles/resource-manager.html</guid>
-    <pubDate>Mon, 08 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Ненормальное программирование</category>
-    <description>Почему менеджер ресурсов — это не синглтон, а целая подсистема движка: идентичность ресурса как пара «источник + параметры», кэш на слабых ссылках с LRU, явные и неявные параметры, точечная перезагрузка и hot-reload, восстановление после device lost от пулов D3D9 до DX12/Vulkan, общая шаблонная база менеджеров и смена настроек графики без рестарта — на примерах Unreal, Unity, Source, id Tech, Godot, No Man&#x27;s Sky и Cyberpunk.</description>
   </item>
 </channel>
 </rss>

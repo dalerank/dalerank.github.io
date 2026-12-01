@@ -7,6 +7,14 @@
   <language>en</language>
   <atom:link href="https://dalerank.github.io/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Where Else You Can Lie to the Player</title>
+    <link>https://dalerank.github.io/en/articles/lie-to-players.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/en/articles/lie-to-players.html</guid>
+    <pubDate>Tue, 01 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>The second batch of tricks a game uses to quietly lie to the player for the player’s own good. Why honest randomness looks broken, how pity timers and Warcraft III’s PRD bend the odds, damage dice and true hit, Poisson disc sampling instead of clumped trees, the Left 4 Dead AI Director, attack tokens and Lanchester’s law, a guard who honestly doesn’t know where you are, DDA and an opponent who lets you win, off-screen spawns, hitboxes, hit stop and foot IK, and where the line of good lying runs. With interactive examples.</description>
+  </item>
+  <item>
     <title>How Pharaoh Lived in 16 Megabytes of Memory</title>
     <link>https://dalerank.github.io/en/articles/pharaoh-16mb.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/en/articles/pharaoh-16mb.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Wed, 10 Jun 2026 09:00:00 +0000</pubDate>
     <category>Craft</category>
     <description>Why the country that designed the Buran, the Tu-160, and nuclear icebreakers never made a Western-level mass-market game: a game as a large engineering task, where talented developers come from, back-of-the-envelope arithmetic for the socialist bloc, Silicon Valley&#x27;s global &quot;talent vacuum cleaner&quot;, a tour of post-Soviet gamedev from Tetris and Vangers to S.T.A.L.K.E.R., Atomic Heart, and War Thunder — and why a &quot;Russian Unreal&quot; can&#x27;t be conjured up on command.</description>
-  </item>
-  <item>
-    <title>The resource manager</title>
-    <link>https://dalerank.github.io/en/articles/resource-manager.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/en/articles/resource-manager.html</guid>
-    <pubDate>Mon, 08 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Abnormal programming</category>
-    <description>Why a resource manager is not a singleton but a whole engine subsystem: resource identity as a (source + parameters) pair, a cache with weak references and LRU, explicit and implicit parameters, targeted reload and hot-reload, recovery after device lost from D3D9 pools to DX12/Vulkan, a shared templated base for managers, and changing graphics settings without a restart — with examples from Unreal, Unity, Source, id Tech, Godot, No Man&#x27;s Sky, and Cyberpunk.</description>
   </item>
 </channel>
 </rss>

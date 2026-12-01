@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dove altro si può mentire al giocatore — dalerank</title>
+<meta name="description" content="Pity timer e PRD, dadi di danno, AI director, attack token, DDA, spawn fuori dal campo visivo, hitbox, hit stop e IK dei piedi: dove altro il gioco piega le regole a favore del giocatore e dove questa bugia deve fermarsi." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/lie-to-players.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/lie-to-players.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/lie-to-players.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/lie-to-players.html" />
+<meta property="og:title" content="Dove altro si può mentire al giocatore — dalerank" />
+<meta property="og:description" content="Pity timer e PRD, dadi di danno, AI director, attack token, DDA, spawn fuori dal campo visivo, hitbox, hit stop e IK dei piedi: dove altro il gioco piega le regole a favore del giocatore e dove questa bugia deve fermarsi." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/lie-to-players/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/lie-to-players.html">RU</a><i>/</i><a href="../../en/articles/lie-to-players.html">EN</a><i>/</i><a class="on" href="lie-to-players.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-design" href="../topics/game-design.html">Game design</a><h1>Dove altro si può mentire al giocatore</h1><div class="ameta"><span>1 dicembre 2026</span><span>13 min</span></div></div>
+  <article class="prose">
+    <video class="post-image" src="../../assets/articles/lie-to-players/01.mp4" poster="../../assets/articles/lie-to-players/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Questa è la seconda parte di vari trucchi, hack e meccaniche interessanti che mi sono tornati in mente mentre scrivevo <a href="coyote-time.html">l’articolo sul «coyote time»</a>, solo che lì sembrava un trucchetto piccolo e quasi innocente, che vive da qualche parte sul bordo di una piattaforma e non si incontra da nessun’altra parte. In realtà è soltanto il pezzetto più visibile di una cucina piuttosto grande dello sviluppo di videogiochi, perché nel random, nel comportamento dei nemici, negli hitbox e perfino nel punto esatto in cui poggiano i piedi del personaggio bisogna fare varie concessioni non per cattiveria, ma semplicemente perché una simulazione onesta si percepisce peggio di una ritoccata. Il giocatore non vede le formule, in compenso vede le conseguenze, e spesso le conseguenze sembrano ingiuste, e nessuna spiegazione sul generatore di numeri casuali corretto toglierà al giocatore la convinzione che il gioco stia barando.</p>
+    <p>Più divertente è un’altra cosa, cioè quando le lamentele arrivano proprio sui sistemi onesti, e se avete mai letto i forum di un qualsiasi gioco con il drop del loot, di sicuro avete visto thread del tipo «il 10% di probabilità è una bugia, ho ucciso il boss quaranta volte e non è caduto niente». E poi l’autore di un thread del genere comincia a bombardare le recensioni con le sue sensazioni su come dovrebbe essere, ma nelle sue conclusioni ha torto, e con un 10% onesto quaranta mancate di fila capitano più o meno a un giocatore su settanta, e di giocatori voi ne avete, diciamo, centomila, ed eccolo lì, seduto tutto infelice tra i suoi settanta compagni di «random», a deprimersi.</p>
+    <p>Sid Meier una volta raccontava di come in Civilization i giocatori si rifiutassero di accettare le probabilità oneste di combattimento, e con un 3 a 1 a proprio favore la sconfitta veniva percepita come un imbroglio, perché il giocatore pensa che se è 3 a 1, allora una battaglia su due andrà a suo favore. Accettatelo e basta, le persone quando vedono dei numerini nei giochi li interpretano sempre a proprio favore. E alla fine in Civ hanno dovuto ritoccare le probabilità in modo che coincidessero non con la matematica, ma con le aspettative della gente.</p>
+    <hr />
+    <h3>Mentiamo sulla casualità</h3>
+    <p>L’essere umano capisce molto male che cosa sia la casualità, e questo è un problema non dell’essere umano ma degli sviluppatori del gioco, ed è un fatto noto da tempo in psicologia. Ci aspettiamo che una sequenza casuale sia «mescolata a nostro favore», senza lunghe serie, senza mucchietti, senza ripetizioni. Solo che il vero random funziona esattamente al contrario, e «onestamente» sforna serie, mucchietti e ripetizioni, semplicemente perché non gli importa nulla di cosa sia successo prima, e per questo quasi ogni generatore di casualità in un gioco che deve sembrare onesto è in realtà ritoccato a favore del giocatore. Perché? Perché la gente vuole vincere.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/02.mp4" poster="../../assets/articles/lie-to-players/02.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Il trucco più semplice e più diffuso riguarda il caso in cui su un oggetto c’è scritto che la probabilità di drop è del 10%, e l’implementazione «corretta» appare così:</p>
+<pre style="margin:1.4rem 0"><code>bool RollDrop(float chance) {
+    return Random01() &lt; chance;
+}</code></pre>
+    <p>Ma un lancio del genere non ha memoria, e non sa che il giocatore ha già mancato trenta volte di fila, e al trentunesimo tentativo ha di nuovo lo stesso 10%, mentre la probabilità di una serie di N mancate di fila cala esponenzialmente, ma non diventa mai zero. Se fate girare centomila lanci, la peggiore serie di mancate sarà da qualche parte intorno a 70–80, e per il giocatore a cui è toccata quella serie il vostro gioco resterà per sempre «rotto».</p>
+    <p>Il pity timer risolve la cosa contando le mancate, così che dopo una certa soglia la probabilità comincia a crescere, e a un certo valore il drop diventa garantito. I giochi gacha l’hanno trasformato in un sistema, dove c’è il soft pity, quando la probabilità sale bruscamente dopo qualche decina di tentativi, e l’hard pity, quando l’oggetto cade di sicuro al 90º tentativo, se non è caduto prima. Anche il 90 non è preso dal nulla ed è il limite dell’«attesa umana» del risultato, ricavato dall’analisi del funzionamento delle slot machine che fanno guadagnare di più ai casinò. Più o meno ecco come appare:</p>
+<pre style="margin:1.4rem 0"><code>float PityChance(int misses) {
+    if (misses + 1 &gt;= hardPity) return 1.0f;
+    if (misses &lt; softPityStart)  return baseChance;
+    float t = float(misses - softPityStart + 1) / float(hardPity - 1 - softPityStart);
+    return baseChance + (1.0f - baseChance) * t;
+}</code></pre>
+    <p>Il pity mente al giocatore rendendo la vincita più frequente, e la frequenza reale di drop con una regola del genere è più alta di quella scritta nella descrizione dell’oggetto. Nell’esempio con il 10% sullo schermo, la probabilità che cresce dopo l’ottava mancata e la garanzia al diciottesimo tentativo, la probabilità reale risulta intorno al 14%, e la peggiore serie di mancate su centomila lanci si accorcia a 16 invece dei 78 del dado onesto.</p>
+    <p>Esistono anche varianti più furbe, come quella inventata per Warcraft III che ancora oggi è viva e vegeta in Dota 2. Questa gacha si chiama pseudo‑random distribution, PRD, e la probabilità all’N‑esimo tentativo dopo l’ultimo successo è pari a C × N (la colonna blu), dove C è scelto in modo che la media coincida con la probabilità dichiarata. Ora per un oggetto con il 10% (la costante è circa 0.01475) il primo colpo dopo un critico ha appena l’uno e mezzo per cento di probabilità di fare di nuovo critico, mentre il decimo è già quasi al 15%, e i giocatori lo considerano uno dei sistemi di random più giusti.</p>
+<pre style="margin:1.4rem 0"><code>float PrdChance(int misses) {
+    return min(1.0f, C * float(misses + 1)); // C = 0.01475 per il 10%
+}</code></pre>
+    <p>Il PRD è buono perché è «umanamente onesto» in media, e se fate i conti su una lunga distanza otterrete proprio quel 10%. Ma non produce quasi mai lunghe serie in nessuna direzione, né serie di sfortune né serie di fortune, e centomila lanci danno una peggiore serie di mancate intorno a 30, ed è per questo che i giocatori lo ritengono veritiero.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-pity-timer.html" target="_blank" rel="noopener">Prova tu stesso</a>: Tre giocatori lanciano lo stesso dado, con Pity e PRD la probabilità cresce a ogni mancata.</p>
+    <h3>Dadi del danno e true hit</h3>
+    <p>La seconda fonte della sensazione di ingiustizia nel random è la forma stessa della distribuzione. Prendiamo, per esempio, il danno di un’arma (1–12) e facciamolo in modo onesto, con un solo lancio di d12, allora il danno medio sarà 6.5, e ogni valore da 1 a 12 uscirà con la stessa frequenza, cioè un colpo da uno arriverà una volta ogni dodici colpi. Ma l’1 è un fallimento e il giocatore se lo ricorderà di sicuro, e dirà che il gioco è disonesto, per questo lanciamo 2d6, ottenendo quasi lo stesso intervallo, ma la media sarà già 7, e la distribuzione diventa un triangolo, dove l’uno non esce mai e il due esce in un caso su trentasei, cioè tre volte più di rado dell’1 con il d12. È onesto? Chiedete un po’ ai giocatori di D&D quale dado sia più onesto, 2d6 o 1d12.</p>
+    <p>Ma questa non è ancora una bugia, abbiamo semplicemente scelto bene la formula e l’abbiamo spiegata bene al giocatore, mentre la bugia comincia in Fire Emblem, quando a partire da Binding Blade il gioco mostra la probabilità di colpire, diciamo il 70%, ma sotto il cofano non tira un solo numero casuale da 0 a 99, bensì due, e ne prende la media:</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/03.mp4" poster="../../assets/articles/lie-to-players/03.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>La media di due numeri uniformi tende verso il centro, e per questo le probabilità alte diventano ancora più alte e quelle basse ancora più basse, così con il 70% sullo schermo la probabilità reale di colpire è intorno all’82%. La community del gioco lo chiama true hit, e gli sviluppatori non ne hanno mai scritto pubblicamente, perché il giocatore già di suo sopravvaluta d’istinto le probabilità alte e sottovaluta quelle basse, e il sistema non fa altro che assecondare le vostre aspettative, forse è proprio per questo che lì vincere è così piacevole, e un colpo mancato al 90% capita ancora, ma così di rado che il giocatore lo perdona.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-dice-true-hit.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Perché il random onesto sembra rotto</h3>
+    <p>Adesso parliamo dello spazio in cui si scelgono i numeri per il random. Diciamo che dovete spargere sulla mappa alberi, forzieri o punti di partenza dei nemici, e lo fate nel modo più ovvio, prendendo semplicemente una x casuale e una y casuale.</p>
+    <p>Solo che il risultato ha quasi sempre un brutto aspetto, da qualche parte tre alberi si sono appiccicati in un unico cespuglio e accanto c’è un’enorme radura vuota, e se mostrate una mappa così al giocatore, vi dirà che il generatore è storto. Il generatore invece è assolutamente e cristallinamente onesto, questa è proprio la vera casualità uniforme, solo che non ha l’aspetto che ci immaginiamo.</p>
+    <p>Questa storia è capitata a Spotify, quando gli utenti cominciarono a lamentarsi che lo shuffle non era casuale, perché partivano di fila canzoni dello stesso artista, e così gli ingegneri dovettero rendere il mescolamento meno casuale, perché sembrasse più casuale.</p>
+    <p>Nello spazio questo problema si risolve con il Poisson disc sampling, e continuiamo a lanciare i punti a caso, ma scartiamo quelli che sono finiti più vicini di una certa distanza a quelli già piazzati. Nella variante più ingenua è semplicemente «lancia finché non becchi un posto libero», mentre la variante veloce con la griglia e la lista attiva l’ha descritta Robert Bridson nel 2007.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/01.mp4" poster="../../assets/articles/lie-to-players/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Nell’esempio con 60 alberi il random onesto dà in media dodici coppie appiccicate, e Poisson zero, eppure quasi tutti definiscono il secondo bosco «più casuale», e se chiedete a qualcuno di sistemare da sé gli alberi «a caso», quasi sempre disegnerà qualcosa di molto simile a Poisson, perché nessuno mette gli alberi uno sopra l’altro quando prova a rappresentare la casualità.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-poisson.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Storyteller e il director</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/05.mp4" poster="../../assets/articles/lie-to-players/05.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>L’ultimo e più grande trucco di questo gruppo non riguarda i singoli lanci, ma il momento in cui qualcosa succede in generale. In qualsiasi gioco con ondate di nemici, raid, eventi o catastrofi c’è infatti la questione del calendario, e la risposta «onesta» ha l’aspetto di un processo di Poisson, ogni secondo con una certa probabilità succede qualcosa, indipendentemente da ciò che è successo prima.</p>
+<pre style="margin:1.4rem 0"><code>void Tick() {
+    if (Random01() &lt; wavesPerSecond)
+        SpawnWave();
+}</code></pre>
+    <p>Ma il problema del processo di Poisson «onesto» è lo stesso del dado senza memoria, non sa che il giocatore ha appena respinto una grande ondata e gli è rimasto il venti per cento di salute, e così a volte due grandi ondate arrivano una dietro l’altra, e a volte il giocatore se ne sta lì per un minuto e mezzo senza che succeda niente. In una sola partita il giocatore fa in tempo a lamentarsi sia che «il gioco è disonesto», sia che «è noioso».</p>
+    <p>Left 4 Dead l’ha risolto con l’AI Director, che tiene d’occhio l’«intensità» dei giocatori, quanto danno hanno subito, quanti nemici hanno intorno, quanto qualcuno è andato vicino alla morte, e distribuisce gli eventi per fasi: crescita, picco, calo e tregua. RimWorld ha fatto della stessa idea un’intera feature, dove scegliete il narratore, e Classic distribuisce gli eventi lungo una curva crescente con delle pause, mentre Randy fa un random quasi onesto, ma i giocatori sono convinti che con Randy faccia quasi sempre male.</p>
+<pre style="margin:1.4rem 0"><code>void DirectorTick() {
+    float tension = aliveEnemies * kAlive + recentDamage * kDamage;
+    if (now &lt; relaxUntil) return;                       // tregua
+    if (tension &gt;= peakTension) {                       // picco, molliamo la presa
+        relaxUntil = now + relaxTime;
+        return;
+    }
+    if (now - lastWaveTime &gt; maxCalmTime) {             // troppo tranquillo
+        SpawnWave();
+        return;
+    }
+    float headroom = 1.0f - tension / peakTension;
+    if (Random01() &lt; wavesPerSecond * boost * headroom)
+        SpawnWave();
+}</code></pre>
+    <p>Il director non rende il gioco più facile in termini di numero di nemici e distribuisce perfino più ondate del processo onesto, ma con lo stesso giocatore‑bot debole il processo onesto fa cadere la base in una run su sette, e il director in una, eliminando i momenti in cui quattro o più nemici sfondano contemporaneamente fino alla base. Il director non riduce il carico, ma ne cambia il calendario, e il giocatore che ha giocato con il director è convinto che sia stato tutto casuale. Anche qui, tutto questo viene dalla teoria di gestione dei casinò e dei tavoli da poker, quando si è visto che le persone a cui veniva concessa una tregua dopo una sconfitta in media lasciavano una volta e mezzo più soldi di quelle che avevano perso diverse partite di fila, e ai croupier si davano istruzioni di servire carte più forti ai giocatori «deboli».</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-storyteller.html" target="_blank" rel="noopener">Prova qui</a></p>
+    <h3>Attack tokens e la legge di Lanchester</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/06.mp4" poster="../../assets/articles/lie-to-players/06.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Ora immaginate un qualsiasi action in terza persona in cui il giocatore se la vede con una folla di nemici corpo a corpo. Se si fa tutto onestamente, ogni nemico si avvicina e colpisce appena può, e il giocatore contro otto nemici non sopravvive nemmeno un paio di secondi e scaglia il mouse contro il monitor, lamentandosi di un bug di bilanciamento, ma ahimè la matematica è una signora piuttosto severa.</p>
+    <p>Nel 1916 Frederick Lanchester dimostrò che in uno scontro dove tutti sparano a tutti la forza di un esercito cresce come il quadrato del suo numero, e otto nemici contro un solo eroe non sono otto, ma sessantaquattro volte più forti. Otto nemici infliggono 7 danni per ciclo d’attacco di 1.4 secondi, cioè circa 40 danni al secondo a un eroe con 100 di salute, quindi la rissa onesta finisce in due secondi e mezzo... la matematica è severa.</p>
+    <p>Per questo tutti i giochi con folle di nemici usano gli attack token, o il «cerchio del kung‑fu», cioè esiste un numero limitato di gettoni d’attacco, e può colpire solo il nemico che ha un gettone, mentre gli altri girano in tondo intorno, ringhiano, caricano il colpo e fanno di tutto per sembrare minacciosi, ma non attaccano. Dopo il colpo il nemico restituisce il gettone, e lo riceve chi ha aspettato più a lungo di tutti, così fanno Batman Arkham, Assassin’s Creed, e molti altri giochi dove la rissa con la folla è spettacolare e al tempo stesso resta superabile.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/07.mp4" poster="../../assets/articles/lie-to-players/07.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void AssignTokens() {
+    int holders = CountEnemiesWithToken();
+    auto waiting = EnemiesWithoutToken();
+    SortByWaitTimeDescending(waiting);
+    for (Enemy* e : waiting) {
+        if (holders &gt;= maxTokens) break;
+        e-&gt;hasToken = true;
+        e-&gt;waitTime = 0;
+        ++holders;
+    }
+}
+
+void EnemyAfterAttack(Enemy* e) {
+    e-&gt;hasToken = false;     // cediamo il turno
+    e-&gt;ReturnToRing();
+}</code></pre>
+    <p>I nemici sono sempre gli stessi, il danno è lo stesso, la velocità è la stessa, è cambiata solo la coda, e con due gettoni il tetto del danno scende da quaranta a dieci al secondo, ma il giocatore la coda non la vede, vede otto nemici intorno a sé e sente di combattere contro una folla e... vince eroicamente.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-attack-tokens.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>La guardia che onestamente non sa</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/08.mp4" poster="../../assets/articles/lie-to-players/08.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Con i nemici nei giochi stealth la situazione è opposta, e se la guardia ha perso di vista il giocatore, lo sviluppatore ha due soluzioni (entrambe pessime). La prima, la guardia va nell’ultimo punto in cui ha visto il giocatore, si guarda intorno e si dimentica di lui, il che sembra stupido, perché il giocatore svolta l’angolo e si sente un ninja. La seconda, la guardia sa semplicemente dov’è il giocatore, visto che il gioco lo sa, e va dritta verso di lui attraverso tutte le svolte, il che sembra un cheat bello e buono, e anche questo il giocatore lo nota.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/09.mp4" poster="../../assets/articles/lie-to-players/09.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Per questo una buona soluzione (non la migliore, semplicemente buona) fa sembrare che la guardia ragioni (si chiama possibility map o occupancy map), e consiste nel tenere su una griglia la probabilità che il giocatore si trovi in ciascuna cella. Nel momento in cui il giocatore sparisce dalla vista, tutta la probabilità è concentrata nell’ultimo punto noto, e poi a ogni tick «si spande» sulle celle percorribili vicine, perché il giocatore potrebbe aver fatto un passo, mentre tutte le celle che la guardia vede in quel momento vengono azzerate, perché se il giocatore fosse stato lì, la guardia lo avrebbe visto.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/10.mp4" poster="../../assets/articles/lie-to-players/10.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void DiffuseBelief(Grid&amp; belief, const VisibleSet&amp; seen) {
+    Grid next = Zero();
+    for (Cell c : belief.Cells()) {
+        auto ns = OpenNeighbours(c);
+        float share = belief[c] / (ns.size() + 1);
+        next[c] += share;
+        for (Cell n : ns) next[n] += share;
+    }
+    for (Cell c : seen) next[c] = 0.0f;   // lì non ci sei, altrimenti ti avrei visto
+    Normalize(next);
+    belief = next;
+}</code></pre>
+    <p>Dopodiché la guardia va dove la probabilità è più alta, con una correzione per la distanza, e lungo la strada cancella tutto ciò che vede, il che sembra una ricerca molto verosimile, perché guarda nei corridoi dove potreste essere andati, controlla le stanze una dopo l’altra, e a volte indovina, ma indovina onestamente.</p>
+    <p>Alien: Isolation ha preso una terza strada e ha fatto un sistema a due livelli, dove il director sa dov’è il giocatore e di tanto in tanto suggerisce la direzione all’Alieno, mentre l’Alieno stesso cerca con i propri sensori, cioè la bugia lì c’è, ma dosata e nascosta.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-possibility-map.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h2>DDA, ovvero l’avversario che si lascia battere</h2>
+    <img src="../../assets/articles/lie-to-players/11.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Il trucco successivo è più interessante e si basa di nuovo sulla conoscenza della psicologia, e le persone si rivelano molto prevedibili, molto più prevedibili di quanto credano, soprattutto quando cercano di comportarsi in modo casuale, alternando, evitando le ripetizioni, ma cascando sempre negli stessi pattern.</p>
+    <p>Il modo classico di sfruttarlo è descritto da Ian Millington nel suo libro sull’AI per i giochi e si chiama N‑gram predictor, e consiste nel memorizzare le ultime N (di solito non più di 8) azioni del giocatore e contare cosa fa di solito dopo una sequenza del genere.</p>
+<pre style="margin:1.4rem 0"><code>int PredictNext(const History&amp; h) {
+    for (int len = order; len &gt;= 0; --len) {
+        auto ctx = h.Last(len);
+        if (auto counts = table.Find(ctx); counts &amp;&amp; counts-&gt;Total() &gt; 0)
+            return ArgMax(*counts);          // la mossa successiva più frequente
+    }
+    return RandomMove();
+}</code></pre>
+    <p>Nell’esempio con tre corsie, dove un tiratore cerca di colpire il giocatore, l’n‑gramma di terzo ordine comincia molto in fretta a indovinare la mossa, e il tiratore «a piena potenza» diventa insopportabile. Poi entra in gioco la regolazione dinamica della difficoltà, la DDA, che sa esattamente quello che sa il predittore, ma spara apposta a vuoto per tenere la percentuale di colpi andati a segno intorno a un valore prestabilito.</p>
+<pre style="margin:1.4rem 0"><code>void AfterRound(bool playerWasHit) {
+    float error = RecentHitRate() - targetHitRate;
+    mercy = Clamp(mercy + error * gain, 0.0f, 1.0f);
+}
+
+int ChooseShot() {
+    int predicted = PredictNext(history);
+    if (Random01() &lt; mercy)
+        return AnyLaneExcept(predicted);    // so dove andrai, e ti manco
+    return predicted;
+}</code></pre>
+    <p>Sistemi simili si nascondevano in moltissimi giochi, a cominciare dai primi Resident Evil (che di nascosto cambiano danno, precisione e aggressività dei nemici) a seconda di come giocate, oppure Crash Bandicoot che dopo qualche morte di fila cominciava a fare degli sconti all’inizio del livello, o Mario Kart che distribuisce ai giocatori in coda alla gara oggetti migliori di quelli che dà ai primi. Al giocatore nessuno lo dice, perché il gioco verrebbe subito bollato come baro, e del resto l’idea stessa che «il gioco si lascia battere» distrugge il piacere della vittoria. Però la vittoria su un avversario che sbaglia la mira si percepisce esattamente come la vittoria su un cecchino.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-dda.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h2>Spawn fuori dal campo visivo</h2>
+    <p>Questo trucco è semplicissimo, ma senza di lui si rompe la sensazione di un mondo coerente, perché quando il gioco deve creare un nuovo nemico e l’implementazione onesta sceglie un punto libero a caso sulla mappa, a volte quel punto si trova proprio davanti agli occhi del giocatore. Allora il nemico compare semplicemente dal nulla, e invece di un mondo vivo il giocatore all’improvviso vede una scenografia che si monta intorno a lui.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/12.mp4" poster="../../assets/articles/lie-to-players/12.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Per evitarlo il gioco calcola il poligono di visibilità del giocatore, cioè l’area in cui può guardare tenendo conto dei muri, e piazza i nemici solo al di fuori di essa, e la cosa funziona anche al contrario, se i nemici sono troppi e bisogna toglierne uno, va tolto quello che il giocatore non vede, altrimenti si ottiene uno sgradevole effetto di sparizione. Left 4 Dead, tra l’altro, fa proprio così, e gli infetti speciali compaiono dove i sopravvissuti non stanno guardando, per questo sembra che siano sbucati da dietro l’angolo.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-spawn-sight.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Hitbox</h3>
+    <p>La hitbox è la forma con cui il personaggio si scontra con il mondo, e non coincide quasi mai con la realtà, e qui l’esempio più lampante è un bullet hell come Touhou, dove la navicella del giocatore è disegnata grande come una bella moneta, mentre la sua hitbox misura qualche pixel al centro, e il gioco mostra perfino quel punto quando rallentate. Se si fa la hitbox seguendo il disegno, il giocatore morirà di continuo per proiettili passati sul bordo dell’ala, e ogni morte del genere sarà percepita come ingiusta, perché «ma se non mi ha neanche sfiorato».</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/13.mp4" poster="../../assets/articles/lie-to-players/13.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>bool PlayerHit(const Bullet&amp; b) {
+    return Distance(b.pos, player.pos) &lt; coreRadius + b.radius; // e non spriteRadius
+}
+
+bool Collect(const Pickup&amp; p) {
+    return Distance(p.pos, player.pos) &lt; spriteRadius + magnetBonus;
+}</code></pre>
+    <p>La hitbox per il danno è più piccola del disegno, mentre il raggio di raccolta di monete e bonus è più grande, e il giocatore che è passato a un pixel da un proiettile e ha raccolto una moneta che in realtà non ha nemmeno raggiunto si sente un genio della schivata. Touhou ha perfino trasformato tutto questo nella meccanica del graze, dove i proiettili passati di striscio fanno guadagnare punti.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/14.mp4" poster="../../assets/articles/lie-to-players/14.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-hitboxes.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Hit stop</h3>
+    <p>L’hit stop, alias hitlag, è il congelamento del gioco per qualche frame nel momento del colpo. Per esempio la spada colpisce il nemico, e per 50–100 millisecondi sia la spada sia il nemico si fermano, poi l’animazione riprende, e se la si guarda frame per frame sembra che il gioco si sia «impallato» per un istante, ma in movimento questo effetto si legge come resistenza, come se la spada avesse urtato contro qualcosa, e il colpo sembra più pesante. I picchiaduro usano questo espediente da decenni, e Masahiro Sakurai ha raccontato a lungo di come l’hitlag sia diventato una meccanica a sé che cresce insieme alla forza del colpo.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/15.mp4" poster="../../assets/articles/lie-to-players/15.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void OnHit(Attacker&amp; a, Target&amp; t, float damage) {
+    t.hp -= damage;
+    float freeze = BaseHitStop + damage * HitStopPerDamage;
+    a.localTimeFrozen = freeze;   // fermiamo solo chi partecipa al colpo
+    t.localTimeFrozen = freeze;
+    camera.Shake(0.15f);
+    t.Flash(Color::White, 0.06f);
+}
+
+void Update(Entity&amp; e, float dt) {
+    if (e.localTimeFrozen &gt; 0) { e.localTimeFrozen -= dt; return; }
+    e.Animate(dt);
+}</code></pre>
+    <p>Di per sé l’hit stop non cambia in modo apprezzabile né il danno né la durata del combattimento, e se un colpo dura diciotto frame, un congelamento di quattro‑cinque frame non aggiunge quasi nulla al tempo totale. Se però mettete fianco a fianco due colpi identici, uno con il congelamento e uno senza, la maggior parte delle persone dirà con sicurezza che il primo è più forte, e poi di solito ci si aggiungono lo scuotimento della camera, il lampo bianco, il knockback e le particelle, e tutto questo insieme nell’industria lo chiamano «juice», anche se sul danno non ha il minimo effetto.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-hit-stop.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Piedi e IK</h3>
+    <video class="post-image" src="../../assets/articles/lie-to-players/16.mp4" poster="../../assets/articles/lie-to-players/16.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>E l’ultimo trucco riguarda una cosa che il giocatore guarda più spesso di quanto creda, cioè i piedi del personaggio. Fisicamente quasi ogni personaggio di un gioco è una capsula, un cilindro verticale con le estremità arrotondate, che scivola per il mondo e non si inclina mai. L’animazione della camminata l’animatore l’ha fatta su un pavimento piatto, e finché il personaggio cammina su una superficie piana non importa a nessuno, perché tanto funziona tutto, ma basta che salga su una scala o su un pendio e si scopre che un piede è sospeso in aria e l’altro sprofonda nel terreno, perché la capsula poggia sul punto più alto sotto di sé, e l’animazione non ha la minima idea che il pavimento all’improvviso sia diventato inclinato.</p>
+    <p>Il foot IK lo corregge senza toccare la fisica, semplicemente sostituendo ciò che vede il giocatore. Per ogni gamba cerchiamo un punto sul terreno reale, ci mettiamo il piede e risolviamo una cinematica inversa a due segmenti, coscia e stinco, con il teorema del coseno, per ottenere la posizione del ginocchio. E perché la gamba più in basso riesca ad arrivarci, il bacino si abbassa un po’.</p>
+    <video class="post-image" src="../../assets/articles/lie-to-players/17.mp4" poster="../../assets/articles/lie-to-players/17.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+<pre style="margin:1.4rem 0"><code>void SolveLeg(Vec2 hip, Vec2 target, float l1, float l2, Vec2&amp; knee) {
+    float d = min(Length(target - hip), l1 + l2 - eps);
+    float base = Angle(target - hip);
+    float off  = acos((l1 * l1 + d * d - l2 * l2) / (2.0f * l1 * d));
+    knee = hip + FromAngle(base + off * bendSign) * l1;   // ginocchio in avanti
+}
+
+void UpdateFeet() {
+    for (Foot&amp; f : feet) {
+        if (f.planted &amp;&amp; DistanceBehindHip(f) &gt; stride * 0.5f &amp;&amp; !OtherFootStepping(f))
+            f.StepTo(GroundAt(hip.x + dir * stride * 0.5f));  // facciamo un passo solo quando serve
+    }
+    hip.y = LowestHipThatReaches(feet, idleHipHeight);
+}</code></pre>
+    <p>Un discorso a parte merita il piede che poggia a terra, che non deve scivolare, e finché il personaggio non ha bisogno di fare il passo successivo (ed è proprio per questo che in una buona implementazione i piedi si comportano da piedi e non da animazione) resta ancorato a un certo punto. La capsula intanto continua ad andare avanti, solo che abbiamo mentito al giocatore su dove dovrebbe trovarsi davvero il piede in quel momento.</p>
+    <p><a href="https://dalerank.github.io/article_pathfinding/examples/lie-foot-ik.html" target="_blank" rel="noopener">Prova tu stesso</a></p>
+    <h3>Dove passa il confine</h3>
+    <p>Se si mettono insieme tutti questi trucchi, si vede che hanno una proprietà in comune, nessuno di essi rende il gioco disonesto nei confronti del giocatore, anzi, quasi tutti lo rendono «più naturale» dal punto di vista della sua percezione. Ma il confine passa là dove la bugia comincia a lavorare contro il giocatore, oppure dove il giocatore se ne accorge, e la guardia onnisciente si tradisce subito, rompe l’illusione del mondo e svaluta la vittoria. La bugia buona nei giochi è sempre invisibile ed è sempre dalla parte della persona, siamo abituati a pensare che il gioco sia un sistema di regole e il giocatore il loro esecutore, ma se si fa tutto in modo onesto e corretto, il giocatore perderà e si lamenterà che il gioco era disonesto. Come diceva l’indimenticabile maestro Gaben, se volete le tortine ai gattini... gli ingredienti andate a procurarveli da soli.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-design"><a href="cheating-the-server.html">Come imbrogliare un po’ il server</a><div class="pmeta"><span>8 novembre 2026</span><span>22 min</span></div></li>
+      <li class="lane-design"><a href="dont-make-npc-smarter.html">Non rendete gli NPC più intelligenti del giocatore</a><div class="pmeta"><span>8 novembre 2026</span><span>15 min</span></div></li>
+      <li class="lane-design"><a href="gate-problem.html">Il problema del cancello</a><div class="pmeta"><span>8 novembre 2026</span><span>11 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>
