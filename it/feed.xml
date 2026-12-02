@@ -7,6 +7,14 @@
   <language>it</language>
   <atom:link href="https://dalerank.github.io/it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Quando gli ingegneri giocano agli ingegneri</title>
+    <link>https://dalerank.github.io/it/articles/engineers-playing-engineers.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/it/articles/engineers-playing-engineers.html</guid>
+    <pubDate>Wed, 02 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>Uno studio di cinque persone ha fatto un gioco sull’assembly per un processore mai esistito, un gioco con un manuale che si consigliava seriamente di stampare e archiviare in un raccoglitore, e un gioco che solo il 2% degli acquirenti ha finito. La storia dei puzzle ingegneristici di Zachtronics da KOHCTPYKTOP e SpaceChem a TIS-100, SHENZHEN I/O e Opus Magnum, gli istogrammi al posto delle classifiche, la documentazione come funzionalità principale, dove sono finiti ampere e volt nei giochi sull’elettronica, perché i puzzle analogici sono così pochi e cosa succede se si fa un gioco su un istituto di ricerca sovietico con un simulatore di circuiti onesto.</description>
+  </item>
+  <item>
     <title>Come imbrogliare un po’ la fisica</title>
     <link>https://dalerank.github.io/it/articles/cheating-physics.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/it/articles/cheating-physics.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Tue, 12 May 2026 09:00:00 +0000</pubDate>
     <category>Mestiere</category>
     <description>I programmatori 10x esistono o sono un mito delle startup e il sogno di un manager: cinque tipi reali di sviluppatori «veloci» — la persona fusa con il progetto, quello che scrive meno codice, DoItProperlyMan, la competenza di nicchia e il mito del focus — e perché il 10x riguarda sempre il contesto accumulato, non un coefficiente innato.</description>
-  </item>
-  <item>
-    <title>Come funziona la memoria nelle console di gioco</title>
-    <link>https://dalerank.github.io/it/articles/console-memory.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/it/articles/console-memory.html</guid>
-    <pubDate>Tue, 05 May 2026 09:00:00 +0000</pubDate>
-    <category>Prestazioni</category>
-    <description>Una storia dell&#x27;architettura della memoria delle console dall&#x27;Atari 2600 fino a PS5 e Xbox Series: il conteggio dei cicli e i blank, la condivisione del bus e il DMA, la RDRAM veloce-ma-lenta del N64, il tile renderer del Dreamcast, le tre isole di memoria della PS2, le SPU e il Local Store della PS3, l&#x27;unificazione della memoria sulla PS4 e l&#x27;SSD come nuovo livello della gerarchia di memoria.</description>
   </item>
 </channel>
 </rss>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quando gli ingegneri giocano agli ingegneri — dalerank</title>
+<meta name="description" content="I puzzle ingegneristici di Zachtronics da KOHCTPYKTOP e SpaceChem a TIS-100, SHENZHEN I/O e Opus Magnum, perché dai giochi sull’elettronica si butta via per prima l’elettronica e come fare un gioco su un istituto di ricerca sovietico con un simulatore onesto di circuiti analogici." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/engineers-playing-engineers.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/engineers-playing-engineers.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/engineers-playing-engineers.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/engineers-playing-engineers.html" />
+<meta property="og:title" content="Quando gli ingegneri giocano agli ingegneri — dalerank" />
+<meta property="og:description" content="I puzzle ingegneristici di Zachtronics da KOHCTPYKTOP e SpaceChem a TIS-100, SHENZHEN I/O e Opus Magnum, perché dai giochi sull’elettronica si butta via per prima l’elettronica e come fare un gioco su un istituto di ricerca sovietico con un simulatore onesto di circuiti analogici." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/engineers-playing-engineers/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/engineers-playing-engineers.html">RU</a><i>/</i><a href="../../en/articles/engineers-playing-engineers.html">EN</a><i>/</i><a class="on" href="engineers-playing-engineers.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-design" href="../topics/game-design.html">Game design</a><h1>Quando gli ingegneri giocano agli ingegneri</h1><div class="ameta"><span>2 dicembre 2026</span><span>12 min</span></div></div>
+  <article class="prose">
+    <video class="post-image" src="../../assets/articles/engineers-playing-engineers/01.mp4" poster="../../assets/articles/engineers-playing-engineers/01.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Uno dei giochi sulla programmazione di maggior successo proponeva al giocatore di scrivere codice in assembly per un processore inesistente, un altro veniva venduto insieme a una documentazione di trenta e passa pagine che gli sviluppatori raccomandavano, del tutto seriamente, di stampare e archiviare in un raccoglitore, e un terzo, con un budget di qualche migliaio, ha venduto quasi un milione di copie, anche se alla fine del gioco è arrivato solo il 2% degli acquirenti.</p>
+    <p>Tutti e tre i giochi li ha fatti un unico studio di cinque persone (verso la fine, perché all’inizio era uno solo), ma poi hanno chiuso, perché gli ingegneri di solito fanno male i giochi sull’ingegneria per chi ingegnere non è.</p>
+    <p>Quando ho cominciato a capire quali giochi sull’elettronica esistessero davvero, è venuto fuori che gli sviluppatori di giochi proprio su quell’elettronica cercano, alla prima occasione, di sbarazzarsi dell’elettronica nel gioco. Perché è difficile, difficile da fare, difficile da presentare al giocatore, difficile intrecciare regole e rompicapi nella trama... Scrivere un simulatore di circuiti applicativo per i propri bisogni e calibrarlo sui propri capricci è un normale compito di lavoro.</p>
+    <p>Perciò i transistor vengono sostituiti da porte logiche, la tensione viene rappresentata con due stati discreti e i fili diventano semplicemente un modo per trasmettere informazioni tra i componenti, e non oggetti fisici con una resistenza e una certa probabilità di trasformarsi in un elemento riscaldante.</p>
+    <p>E capisco gli sviluppatori, perché ci sono ragioni del tutto sensate per comportarsi così. Ma per capire il perché bisogna scavare un po’ nella storia del genere dei rompicapi ingegneristici, che negli ultimi quindici anni ha fatto in tempo a procurarsi un nome tutto suo, un pubblico specifico e un insieme di pattern di design che a volte è piacevole rompere. <br />TL;DR alla fine si parlerà ormai del mio gioco per ingegneri.</p>
+    <hr />
+    <p>La maggior parte dei rompicapi classici è costruita attorno a uno spazio degli stati, dentro il quale il gioco ha nascosto in anticipo una o più soluzioni, e il giocatore deve capire in che modo arrivare a quegli stati. In un certo senso il designer ha già fatto tutto il lavoro interessante, e ora al giocatore tocca ripercorrere la stessa strada, il classico "golden path", che funziona in un gioco sì e uno no, purché ci sia anche solo un accenno di quest.</p>
+    <p>Con i problemi ingegneristici la storia è tutt’altra, perché lo sviluppatore spesso conosce solo i requisiti del risultato e l’insieme degli strumenti disponibili, ma non sa per forza come sarà fatta la soluzione, e anche questo ha un nome, "wayfarm", e di solito nei giochi si incontra molto di rado, perché richiede una gran quantità di risorse e di tempo del designer. Gli esempi li conoscete benissimo - "Crazy Machines, Minecraft, Fallout, BG, Terraria, DF", pochi ma buoni, come si suol dire.</p>
+    <p>Torniamo all’ingegneria... supponiamo di dover realizzare un dispositivo che, alla pressione di un pulsante, accenda una lampadina per cinque secondi. In un rompicapo normale disponiamo sul campo componenti stabiliti in anticipo finché non otteniamo la sequenza pensata dall’autore. In un rompicapo ingegneristico possiamo montare un timer con un condensatore e dei transistor, usare un contatore con un generatore di impulsi o addirittura fare tutto con un microcontrollore, se ce n’è uno nell’elenco dei pezzi disponibili, e ogni soluzione avrà i suoi difetti.</p>
+    <p>Le caratteristiche reali della soluzione ottenuta dipenderanno molto da quali componenti esattamente sono a disposizione del giocatore, perciò il problema acquisisce criteri di ottimalità indipendenti, e una soluzione buona secondo un criterio può rivelarsi piuttosto scadente secondo un altro. Se le varianti di soluzione diventano più di tre, la complessità del successivo bilanciamento cresce quadraticamente, aggiungendo mal di testa al designer. Proprio per questo tre modi di completare una quest sono lo "standard aureo" nei giochi normali, di più si cerca di non farne, perché la probabilità di rompere tutto cresce moltissimo. Nei giochi normali, ma non in tutti.</p>
+    <p>Proprio attorno a questa particolarità della "complessità" del lavoro ingegneristico Zach Barth ha costruito gran parte dei giochi del suo studio Zachtronics.</p>
+    <h3>KOHCTPYKTOP</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/02.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Nel 2009 Zach pubblica un piccolo gioco per browser intitolato KOHCTPYKTOP: Engineer of the People. Lì il giocatore lavora come ingegnere in un’azienda che produce semiconduttori e riceve incarichi di progettazione di circuiti integrati, che si assemblano direttamente da strati di metallo e di semiconduttore con diversi tipi di conduttività, cioè al giocatore non hanno ancora dato degli AND, OR o NOT già pronti, e dovrà fabbricarsi in qualche modo anche quelli.</p>
+    <p>Il gioco era, ovviamente, una rappresentazione piuttosto approssimativa del vero processo di progettazione dei microchip, in particolare si concedeva alcune libertà tecniche, ma l’idea stessa di scendere di un livello sotto i soliti elementi logici era piuttosto interessante.</p>
+    <p>Quanto alla tematica sovietica, era tutto un po’ più modesto di quanto si potrebbe supporre dal titolo, e ai giocatori si proponeva di scoprire da soli che cosa c’entrasse tutto questo con il comunismo, ma c’entra. KOHCTPYKTOP era uno di tutta una serie di giochi gratuiti per browser di Barth, di cui facevano parte anche Infiniminer e The Codex of Alchemical Engineering, e le idee di questi piccoli giochi col tempo confluivano in giochi da gamejam, finché non si sono trasformate nei prodotti commerciali indipendenti di Zachtronics, ormai entrata nella storia.</p>
+    <h3>SpaceChem</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/03.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Nel 2011 è uscito SpaceChem, il primo gioco commerciale dello studio, in cui bisognava programmare dei manipolatori dentro un reattore, costringendoli a spostare atomi, creare e spezzare legami chimici e restituire in uscita le molecole richieste. L’idea è nata da The Codex of Alchemical Engineering, e inoltre Barth ha raccontato alla GDC che, durante una visita al Gas Works Park di Seattle, gli era venuto in mente di unire i legami chimici a un sistema di tubature. Ne è uscito qualcosa a metà tra la programmazione, la progettazione di linee di produzione e un rompicapo spaziale.</p>
+    <p>Di SpaceChem esiste un <a href="https://www.gamedeveloper.com/design/postmortem-zachtronics-industries-i-spacechem-i-" target="_blank" rel="noopener">postmortem su Game Developer</a> piuttosto dettagliato, se vi interessa leggerlo per capire come si sviluppavano allora i piccoli giochi indipendenti. Al progetto lavoravano sette persone, tutte con un lavoro principale, e allo sviluppo del gioco si dedicavano nel tempo libero, per circa un anno. Il budget in denaro è stato di circa 4000 dollari, e di guadagni non se ne prevedevano affatto.</p>
+    <p>SpaceChem è uscito il 1º gennaio 2011 al prezzo di 20 dollari e in totale ha venduto per più di un milione di dollari, ma con tutto il suo successo commerciale SpaceChem aveva un serio problema di design. Gli sviluppatori di SpaceChem erano ingegneri senza esperienza nello sviluppo di giochi e pensavano che, se l’utente aveva acquistato uno strumento (il gioco), probabilmente avrebbe voluto sfruttare tutte le possibilità di quello strumento, il che probabilmente è logico...</p>
+    <p>Perciò nel gioco hanno messo cinquanta livelli, aumentandone gradualmente la difficoltà e aggiungendo nuove meccaniche, e siccome il gioco aveva anche una trama completa, per sapere come andava a finire il giocatore doveva in qualche modo risolvere anche i problemi più difficili. Di conseguenza il gioco si allungava facilmente a quaranta e passa ore, e il finale lo ha raggiunto solo il 2% dei giocatori.</p>
+    <p>Ma il restante 98% non considerava brutto il gioco, semplicemente qualcuno ne aveva avuto abbastanza nelle prime dieci ore, qualcuno aveva passato qualche serata a ottimizzare il reattore che gli era piaciuto, e qualcuno si era arenato su un problema la cui soluzione richiedeva più tempo di quanto fosse disposto a spenderci. Il problema era che una parte considerevole dei contenuti sviluppati era pensata per ingegneri abituati a risolvere problemi.</p>
+    <h3>Istogrammi invece dell’elenco dei primi della classe</h3>
+    <p>Un’altra cosa piuttosto interessante in SpaceChem erano gli istogrammi, che mostravano quanti elementi avevano usato gli altri giocatori e in quanti cicli le loro soluzioni completavano il compito. Una normale classifica globale, in un rompicapo ingegneristico, si trasforma piuttosto in fretta in un elenco di poche persone che hanno passato a ottimizzare un singolo livello tanto tempo quanto gli altri giocatori ne hanno passato sull’intero gioco.</p>
+    <p>Se invece si mostra ai giocatori la distribuzione dei risultati, viene fuori che il giocatore, anche trovandosi piuttosto lontano dal record, può capire quanto la sua soluzione sia ragionevole in generale, e questa feature è riuscita a vendere a Valve Zach in persona, tanto che lo hanno chiamato a realizzare la meccanica di questo servizio ormai per tutto Steam.</p>
+<pre style="margin:1.4rem 0"><code>Numero di elementi nelle soluzioni dei giocatori:
+
+  5  │ ▏
+  6  │ ███
+  7  │ ███████████
+  8  │ ███████████████████
+  9  │ █████████████
+ 10  │ ██████
+ 11  │ ███
+ 12  │ ████ ◄ Il tuo risultato
+ 13  │ █
+ 14  │ ▏</code></pre>
+    <p>Non è affatto necessario, peraltro, mostrare gli schemi veri e propri degli altri giocatori, perché l’interesse sta proprio nel cercare un modo per ridurre il numero di elementi, e non nel copiare una soluzione già trovata. Per il game designer qui c’è un bonus a parte, quando sono i giocatori stessi a mostrare quali livelli considerano difficili e che cosa bisogna sistemare nel gioco.</p>
+    <h3>TIS-100, ovvero la documentazione come gameplay</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/04.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Nel 2015 Zachtronics pubblica TIS-100, che ricorda parecchio uno strumento per il debug di un sistema multiprocessore finito per sbaglio nella sezione giochi di Steam. L’idea del gioco è nata da un altro progetto, The Second Golden Age, che si era rivelato troppo grande per il team, perciò il problema è stato separato in un progetto a sé e poi in un gioco, sviluppato in parallelo con Infinifactory.</p>
+    <p>Il giocatore riceveva a disposizione un vecchio computer dall’architettura insolita, composto da un insieme di nodi di calcolo, ognuno dei quali eseguiva un proprio piccolo programma e scambiava dati con i nodi vicini, e concettualmente appariva più o meno così:</p>
+<pre style="margin:1.4rem 0"><code>        INPUT
+          │
+          ▼
+    ┌─────────┐    ┌─────────┐
+    │  CPU 0  │◄──►│  CPU 1  │
+    └────┬────┘    └────┬────┘
+         │              │
+    ┌────▼────┐    ┌────▼────┐
+    │  CPU 2  │◄──►│  CPU 3  │
+    └────┬────┘    └────┬────┘
+         │              │
+         ▼              ▼
+       OUTPUT         OUTPUT</code></pre>
+    <p>Le possibilità di ogni nodo erano molto limitate, il che costringeva il giocatore a distribuire il lavoro tra i processori e a occuparsi della sincronizzazione a mano, cercando nel frattempo di far stare il programma nel numero di istruzioni disponibile.</p>
+    <p>Al gioco era allegato un vero manuale di quattordici pagine, scritto nello stile della documentazione dei microcomputer dei primi anni Ottanta, che gli sviluppatori raccomandavano di stampare su carta. Per un game designer moderno è una cosa molto strana, perché per decenni l’industria si è liberata con metodo dalla necessità di leggere o fare qualcosa prima di iniziare a giocare, e qui la lettura della documentazione non solo l’hanno riportata indietro, ma l’hanno pure messa nell’elenco delle feature principali del prodotto. Bisogna dire che ci sono riusciti, la mia pila di fogli è ancora lì da qualche parte, anche se il gioco non l’ho mai finito. Inoltre la documentazione era al tempo stesso parte dell’ambientazione, e aggiungeva l’atmosfera di un "dispositivo fisico".</p>
+    <p>TIS-100 costava sette dollari, prezzo che Barth in seguito ha considerato troppo basso, avrebbe potuto costare quattro volte tanto, come poi lo hanno valutato i giocatori e Steam stesso. Naturalmente le vendite reali avvenivano con sconti diversi, in regioni diverse e dentro bundle diversi, meno la trattenuta di Steam, e alla fine da ogni copia a Barth sono tornati circa 50 centesimi.</p>
+    <h3>SHENZHEN I/O e l’elettronica senza elettronica</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/05.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Il gioco successivo dello studio, SHENZHEN I/O, è uscito nel 2016 e non proponeva più soltanto di programmare dell’hardware strano, ma di farsi assumere come ingegnere in un’immaginaria azienda cinese che produce elettronica.</p>
+    <p>L’idea è nata dopo che Barth aveva conosciuto Andrew Huang, che teneva un blog su Shenzhen, città attorno alla quale era cresciuta un’enorme infrastruttura per lo sviluppo e la produzione di dispositivi elettronici.</p>
+    <p>Il giocatore, ancora una volta, riceveva incarichi da colleghi e clienti e progettava schede fatte di microcontrollori, memorie, display e altri componenti. Bisognava anche scrivere piccoli programmi che facessero in qualche modo funzionare tutta questa baracca, ma a differenza di TIS-100, dove l’hardware era già dato, qui bisognava progettare anche quello, tenendo conto del costo dei componenti e dei limiti della scheda stessa.</p>
+    <p>SHENZHEN I/O andava bene sotto ogni aspetto, ma per allargare il pubblico la maggior parte dei soliti problemi dell’elettronica è stata tranquillamente buttata fuori dal gioco, anche se all’inizio questo veniva presentato come una meccanica centrale. Il giocatore non deve chiedersi se la corrente basterà ad alimentare i dispositivi collegati, perché sulla linea compaiano disturbi e come mai il microcontrollore abbia smesso di funzionare anche se nessuno ha toccato niente. Perciò i fili in SHENZHEN I/O trasmettono informazioni logiche tra i componenti, e la difficoltà principale del gioco sta al livello dell’interazione tra i dispositivi e del codice scritto per loro, e se non c’è la fisica, non c’è nemmeno la maggior parte dei problemi che le vanno dietro.</p>
+    <p>Lo studio ha proseguito l’esperimento di TIS-100 e ancora una volta ha trasformato la documentazione in una feature centrale, allegando un manuale di trenta e passa pagine, che di nuovo si proponeva di stampare e leggere da cima a fondo. Ne è venuto fuori un contrasto divertente con l’industria, che di solito cerca di togliere dal gioco tutto ciò che impedisce di mettersi subito a giocare, mentre da Zachtronics la documentazione tecnica di un microcontrollore immaginario diventa materiale pubblicitario.</p>
+    <h3>Opus Magnum</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/06.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Nel 2017 lo studio, ormai di otto persone, è tornato alle idee del vecchio gioco per browser The Codex of Alchemical Engineering, dal quale in precedenza era già nato SpaceChem. Così è nato Opus Magnum, in cui il giocatore vestiva i panni di un alchimista e costruiva macchine fatte di manipolatori meccanici che ruotano e spostano particelle di materia tra diverse aree di lavoro.</p>
+    <p>Le soluzioni venivano valutate in base al costo della macchina, all’area occupata e al numero di cicli, e ai giocatori era permesso non costruire la soluzione attorno a un ottimo trovato in anticipo, e di proposito non c’erano ricompense nel gioco per l’ottimizzazione. Cioè, se il giocatore ha costruito una macchina enorme, che occupa mezzo schermo e produce una molecola ogni cento cicli, ma soddisfa comunque i requisiti del compito, il gioco la accetta senza fare storie.</p>
+    <p>E invece la successiva battaglia per il costo e le prestazioni si combatteva ormai tra il giocatore e la sua personale idea del bello, e un pochino con gli altri giocatori, dando vita all’effetto di "minimizing" delle soluzioni, e a favorirlo è stata una funzione molto semplice del gioco stesso, che permetteva di creare GIF delle soluzioni e condividerle. E ciascuno di questi materiali era al tempo stesso una dimostrazione delle possibilità del gioco e il risultato del lavoro di un giocatore in carne e ossa, che voleva far vedere che razza di aggeggio aveva costruito.</p>
+    <p>C’è una differenza sostanziale tra un trailer in cui lo sviluppatore racconta quali cose interessanti si possono fare nel gioco e un video in cui qualcuno ha già fatto una di quelle cose interessanti.</p>
+    <h3>Dove sono finiti tutti gli ampere e i volt nei giochi</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/07.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Se mettiamo insieme i giochi elencati sopra e ancora un vagoncino di altri, meno noti, viene fuori che praticamente in ognuno di essi lavoriamo con un qualche linguaggio che descrive il comportamento di un sistema: assembly, porte logiche, manipolatori meccanici o intere linee di produzione. Ma in tutti i casi lo sviluppatore del gioco limita in anticipo il numero di stati possibili dei singoli componenti e le regole di passaggio tra questi stati. Con l’elettronica analogica questo trucco funziona peggio, e un normale elemento logico NOT si può rappresentare concettualmente con il codice:</p>
+<pre style="margin:1.4rem 0"><code>bool update(bool input)
+{
+    return !input;
+}</code></pre>
+    <p>Se lo stato d’ingresso è cambiato, ricalcoliamo lo stato d’uscita e lo comunichiamo a tutti gli elementi collegati all’uscita. Questa, ovviamente, è una descrizione molto semplificata di un simulatore digitale, in cui possono esserci ritardi di propagazione del segnale, stati indefiniti, retroazioni e altre particolarità, ma per capire il principio basta.</p>
+    <p>E ora provate, al posto di un elemento logico, a mettere un transistor con qualche resistenza. Sulla base del transistor può esserci praticamente qualsiasi tensione entro i limiti delle tensioni di alimentazione del circuito, la corrente di collettore dipende dal regime di funzionamento del transistor, e il carico collegato influisce sulle tensioni e sulle correnti in altre parti del circuito. E se aggiungiamo un condensatore, lo stato del circuito comincerà a dipendere anche dallo stato precedente, poiché la tensione sul condensatore in condizioni normali non cambia a salti, e per un semplice circuito RC in carica da una sorgente costante la cosa appare così:</p>
+<pre style="margin:1.4rem 0"><code>U(t) = Usource × (1 - exp(-t / RC))</code></pre>
+    <p>Con una resistenza di 10 kΩ e una capacità di 100 µF la costante di tempo RC sarà pari a un secondo, e dopo un secondo la tensione sul condensatore raggiungerà circa il 63% della tensione della sorgente, dopo tre secondi sarà al 95%, e solo dopo cinque secondi arriverà al 99%.</p>
+    <p>Ma se il giocatore collega a questo circuito un carico aggiuntivo, l’espressione di partenza potrebbe non descrivere più il comportamento del circuito risultante, perciò, nel caso generale, un simulatore analogico funziona come un sistema di equazioni che descrive lo stato dell’intera rete elettrica, e queste equazioni bisogna risolverle da capo a ogni tick, più o meno così:</p>
+<pre style="margin:1.4rem 0"><code>while (simulation_running)
+{
+    build_circuit_equations();
+
+    solve_node_voltages_and_currents();
+
+    update_component_states(dt);
+
+    update_measurement_devices();
+
+    simulation_time += dt;
+}</code></pre>
+    <p>E poi per i componenti non lineari la soluzione può richiedere diverse iterazioni, e scegliere un passo temporale troppo grande fa sì che una parte dei transitori venga calcolata con una precisione insufficiente... e questo è un problema, perché il circuito comincia a comportarsi in modo strano.</p>
+    <p>Il circuito può funzionare quasi correttamente, correttamente con certi parametri e in modo sbagliato con altri, correttamente durante il primo secondo o correttamente finché non gli si collega un carico, perciò anche la verifica di un compito di gioco deve essere più complessa di un semplice confronto dei valori in uscita.</p>
+    <p>Supponiamo di volere che il giocatore costruisca un dispositivo che fornisca una tensione intorno ai cinque volt, e si può controllare la tensione d’uscita in un momento preciso, ma allora il giocatore potrebbe potenzialmente costruire un circuito che fornisce i cinque volt richiesti solo in quel preciso momento, e per tutto il resto del tempo si occupa di qualcos’altro.</p>
+    <p>Di conseguenza la specifica del compito deve ormai descrivere l’intervallo di tensioni ammesso, il tempo di assestamento del segnale, la durata di funzionamento e, se per il compito è importante, il comportamento del dispositivo sotto carico. A un certo punto si scopre che abbiamo cominciato a fare un gioco e abbiamo finito per scrivere il capitolato tecnico per la produzione di apparecchiature elettroniche.</p>
+    <h3>Perché i rompicapi analogici sono così pochi</h3>
+    <img src="../../assets/articles/engineers-playing-engineers/08.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Tra i giochi che sono riuscito a trovare su Steam, praticamente tutti i progetti che pretendono di simulare l’elettronica analogica sono o piuttosto piccoli o del tutto semplici. Per esempio, 101 Circuits propone al giocatore di costruire circuiti in modo che il segnale sull’oscilloscopio coincida con un segnale dato. Per la circuitistica analogica è la forma naturale di verifica di un compito, se siete ingegneri.</p>
+    <p>Gli sviluppatori di <a href="https://store.steampowered.com/app/2567620/Electronics_Puzzle_Lab" target="_blank" rel="noopener">Electronics Puzzle Lab</a>, invece, avvertono semplicemente sulla pagina del gioco che il gioco semplifica l’elettronica e non è un simulatore di circuiti elettrici. Il progetto si è rivelato molto più complesso di quanto l’autore pensasse, l’interfaccia non è mai stata portata a uno stato in cui la si potesse testare decentemente sugli utenti, e alla fine tutto si è chiuso con circa cinque livelli, quindi avere un modello matematico di un circuito elettronico di per sé non risolve ancora il problema principale.</p>
+    <p>Oppure c’è un simulatore per browser piuttosto noto, <a href="https://lushprojects.com/circuitjs/" target="_blank" rel="noopener">CircuitJS</a>, nato originariamente dal simulatore di Paul Falstad, che sa già calcolare il comportamento di un gran numero di componenti elettronici diversi e mostrare in modo chiaro i risultati ottenuti, ma trovare un rompicapo commerciale pubblicato e costruito sui suoi principi non mi è riuscito, e comunque resta un simulatore di circuiti pensato per gente "del mestiere", non un gioco.</p>
+    <p>Perciò fare un simulatore che calcoli correttamente un circuito elettronico è un compito, mentre fare in modo che una persona che prima di avviare il gioco non aveva idea di come funzionasse un transistor provi piacere a progettare un circuito con un transistor è tutt’altro compito, e tra i due c’è pochissimo in comune.</p>
+    <h3>E ora proviamo a fare un gioco su un istituto di ricerca sovietico</h3>
+    <video class="post-image" src="../../assets/articles/engineers-playing-engineers/09.mp4" poster="../../assets/articles/engineers-playing-engineers/09.poster.jpg" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se leggete da tempo i miei articoli, saprete probabilmente che <a href="https://habr.com/ru/articles/1012692/" target="_blank" rel="noopener">i miei inizi</a> non sono stati affatto nello sviluppo di giochi, ma in un vero istituto di ricerca che progettava hardware per ogni sorta di strutture riservatissime, e lì l’aria della scuola sovietica di elettronica era ancora molto, molto fresca, se così si può dire. E mi è venuta voglia di mostrare e trasmettere un pezzetto di quell’atmosfera, tanto più che la maggior parte di quelli che negli anni ’70 erano giovani ricercatori sono arzilli, allegri, si muovono a una velocità accettabile e ancora oggi costruiscono qualcosa, raccontando storie molto divertenti.</p>
+    <p>Quanto al simulatore di elettronica analogica, è venuto fuori da sé, è bastato ritrovare i numeri di telefono dei vecchi mentori e rinfrescarsi la memoria con un paio di manuali. Il simulatore, tra l’altro, è onesto e non si interessa granché di quale livello di difficoltà stia affrontando il giocatore in quel momento.</p>
+    <p>Se la legge di Ohm fa sì che attraverso una resistenza passi una corrente troppo grande, la resistenza dissiperà la potenza corrispondente, anche se il giocatore non è ancora arrivato al capitolo sulla potenza. Perciò il modo principale di gestire la difficoltà non è cambiare le regole della simulazione, ma limitare il numero di componenti disponibili, di parametri e di modi in cui il giocatore può interagire con il circuito.</p>
+    <p>E il level designer, invece di consegnare subito, già al primo livello, l’intero assortimento di componenti elettronici, deve costruire un rompicapo con un alimentatore, una lampadina e qualche resistenza, in modo che il giocatore, nel corso degli esperimenti, scopra da solo la relazione tra resistenza e corrente.</p>
+    <p>Poi compare la possibilità di misurare la tensione, quindi si aggiunge un altro componente, poi un condensatore, un transistor, e da qualche parte più avanti nella campagna da tutta questa baracca cominciano a venir fuori generatori, amplificatori, registri e contatori, ma le regole fisiche al primo e all’ultimo livello restano le stesse.</p>
+    <p>E poi i tester scoprono che i circuiti si possono ottimizzare, anche se in origine questo non era previsto dalle meccaniche. All’ottimizzazione si possono legare il costo dei componenti, la potenza assorbita, l’area occupata e altre caratteristiche del circuito, ma se il dispositivo soddisfa il capitolato, probabilmente non vale la pena costringere il giocatore a ridurne il costo di altri tre centesimi prima di mostrargli il capitolo successivo. Anche se a chi quei tre centesimi interessano davvero, molto probabilmente se ne occuperà da solo.</p>
+    <p>Anche con i documenti è saltata fuori una cosa interessante, ho cercato con tutte le forze di togliere il manuale tecnico dal gioco, e se un certo livello non si può superare senza leggere qualche pagina di spiegazione scritta apposta su quale sequenza seguire nel collegare i componenti, molto probabilmente bisogna rifare un po’ il livello. Ma nei test è risultato che il quaderno dei compiti, le istruzioni di fabbrica e i giornali possono anch’essi far parte del mondo di gioco, e con loro tutto il trafficare con le scartoffie.</p>
+    <img src="../../assets/articles/engineers-playing-engineers/10.jpg" alt="" class="post-image" loading="lazy" />
+    <h3>Invece di una conclusione</h3>
+    <p>Mi piace che negli ultimi quindici anni i giochi sugli ingegneri siano diventati più interessanti e meno ingegneristici, ma nel caso di un gioco sull’elettronica analogica è proprio la parte fisica del processo a rappresentare l’interesse più interessante.</p>
+    <p>Se si sostituisce la tensione con un uno logico, la corrente con il semplice fatto che un segnale c’è, e la resistenza la si toglie del tutto perché non serve, progettare circuiti diventa molto più semplice, ma dal gioco sparisce uno strato piuttosto ampio di problemi ingegneristici per i quali, a dire il vero, era stato messo in piedi tutto il simulatore.</p>
+    <p>La demo del gioco su Steam, <a href="https://store.steampowered.com/app/5618740/ELECTRONIKA_8/" target="_blank" rel="noopener">https://store.steampowered.com/app/5618740/ELECTRONIKA_8</a>. Il gioco l’ha fatto un team di sei persone in poco più di un anno, io con il design me la cavo male, perciò ho scritto il codice del motore di simulazione, perché le mani si ricordano tutte quelle formule anche a distanza di vent’anni. Se per caso vi venisse voglia di dare una mano a promuovere il gioco o semplicemente di chiedere una chiave per voi... non fatevi problemi.</p>
+    <img src="../../assets/articles/engineers-playing-engineers/11.jpg" alt="" class="post-image" loading="lazy" />
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-design"><a href="cheating-physics.html">Come imbrogliare un po’ la fisica</a><div class="pmeta"><span>1 dicembre 2026</span><span>21 min</span></div></li>
+      <li class="lane-design"><a href="lie-to-players.html">Dove altro si può mentire al giocatore</a><div class="pmeta"><span>1 dicembre 2026</span><span>13 min</span></div></li>
+      <li class="lane-design"><a href="cheating-the-server.html">Come imbrogliare un po’ il server</a><div class="pmeta"><span>8 novembre 2026</span><span>22 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>

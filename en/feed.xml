@@ -7,6 +7,14 @@
   <language>en</language>
   <atom:link href="https://dalerank.github.io/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>When Engineers Play at Being Engineers</title>
+    <link>https://dalerank.github.io/en/articles/engineers-playing-engineers.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/en/articles/engineers-playing-engineers.html</guid>
+    <pubDate>Wed, 02 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Game design</category>
+    <description>A studio of five people made a game about assembly for a processor that never existed, a game whose manual you were seriously advised to print out and file in a binder, and a game that only 2% of buyers ever finished. The history of Zachtronics engineering puzzles from KOHCTPYKTOP and SpaceChem to TIS-100, SHENZHEN I/O and Opus Magnum, histograms instead of leaderboards, documentation as a core feature, where all the amps and volts went in games about electronics, why there are so few analog puzzles, and what happens when you make a game about a Soviet research institute with an honest circuit simulator.</description>
+  </item>
+  <item>
     <title>How to Cheat Physics a Little</title>
     <link>https://dalerank.github.io/en/articles/cheating-physics.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/en/articles/cheating-physics.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Wed, 17 Jun 2026 09:00:00 +0000</pubDate>
     <category>Abnormal programming</category>
     <description>The sequel: game UI architecture along six independent axes — placement relative to the world (diegetic / HUD / meta / spatial / narrative, from Metroid Prime and Dead Space to Spec Ops and Hellblade), function, in-memory storage (scene graph, flat list, immediate mode, ECS), data flow (MVC/MVVM, reactive, unidirectional, data binding), layout (constraint, flexbox, anchors, RIMD), and rendering (canvas, layer, SDF, GPU-driven). Part 2.</description>
-  </item>
-  <item>
-    <title>Why game GUIs get rewritten (Part 1)</title>
-    <link>https://dalerank.github.io/en/articles/game-gui-rewritten.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/en/articles/game-gui-rewritten.html</guid>
-    <pubDate>Tue, 16 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Abnormal programming</category>
-    <description>The architecture of a game UI and why it&#x27;s rewritten from project to project: a control tree as Composite, properties with reflection, decoupling from game code via bindings, prototype templates long before Unity Prefab, three handler levels, shape-based hit testing, synchronous messages, layout and 9-slice, integer coordinates, a Bridge over the renderer, styles as CSS, the pain of localization, SDF fonts, and diegetic UI (Dead Space, Doom, Metro). Part 1.</description>
   </item>
 </channel>
 </rss>
