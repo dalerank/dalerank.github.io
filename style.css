@@ -246,6 +246,8 @@ details.code pre{border-radius:0}
 .artlist a{display:block}
 .artlist h3{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.01em;margin:8px 0 8px}
 .artlist a:hover h3{text-decoration:underline;text-underline-offset:4px}
+.prose .artlist{padding-left:0;list-style:none}
+.prose .artlist a{color:inherit;text-decoration:none}
 .artlist p{margin:0 0 10px;color:var(--ink-2);font-size:17px;line-height:1.5}
 
 /* ---------- footer ---------- */

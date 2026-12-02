@@ -26,7 +26,13 @@
   <url><loc>https://dalerank.github.io/articles/caesar3-generation.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/caesar3-part6.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/caesar3-rendering.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-artyomka.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-continued.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-edge-of-earth.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-first.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/cat-notes-iron-man.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-misc.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/cat-notes-northern.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/catch-the-paying-player.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/cheating-physics.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/cheating-the-server.html</loc></url>
@@ -150,6 +156,7 @@
   <url><loc>https://dalerank.github.io/en/game-plus-reviews.html</loc></url>
   <url><loc>https://dalerank.github.io/en/services.html</loc></url>
   <url><loc>https://dalerank.github.io/it/</loc></url>
+  <url><loc>https://dalerank.github.io/it/cat-notes-chapters.html</loc></url>
   <url><loc>https://dalerank.github.io/it/services.html</loc></url>
   <url><loc>https://dalerank.github.io/topics/abnormal-programming.html</loc></url>
   <url><loc>https://dalerank.github.io/topics/cpp.html</loc></url>
@@ -178,7 +185,13 @@
   <url><loc>https://dalerank.github.io/en/articles/caesar3-generation.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/caesar3-part6.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/caesar3-rendering.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-artyomka.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-continued.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-edge-of-earth.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-first.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/cat-notes-iron-man.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-misc.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/cat-notes-northern.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/catch-the-paying-player.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/cheating-physics.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/cheating-the-server.html</loc></url>
@@ -308,6 +321,12 @@
   <url><loc>https://dalerank.github.io/it/articles/architecture-tradeoffs.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/array-of-arrays.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/britton-hit-points.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-artyomka.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-continued.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-edge-of-earth.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-first.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-misc.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/cat-notes-northern.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/cheating-physics.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/cheating-the-server.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/compilers-confused-names.html</loc></url>
