@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Когда хочется красивый GUI, а gpu нет — dalerank</title>
+<meta name="description" content="Как система управления вентиляцией подземной парковки на китайском SoC без OpenGL заставила перевести nanogui на software-рендер, почему один кадр рисовался 25 секунд, как помогли текстуры виджетов в видеопамяти и откуда взялся nanogui-sdl." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/gui-without-gpu.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/gui-without-gpu.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/gui-without-gpu.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://dalerank.github.io/articles/gui-without-gpu.html" />
+<meta property="og:title" content="Когда хочется красивый GUI, а gpu нет — dalerank" />
+<meta property="og:description" content="Как система управления вентиляцией подземной парковки на китайском SoC без OpenGL заставила перевести nanogui на software-рендер, почему один кадр рисовался 25 секунд, как помогли текстуры виджетов в видеопамяти и откуда взялся nanogui-sdl." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/gui-without-gpu/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Статьи</a><a href="../index.html#books">Книги</a><a href="../index.html#topics">Темы</a><a href="../about.html">Обо мне</a></nav>
+  <div class="actions"><span class="lang"><a class="on" href="gui-without-gpu.html">RU</a><i>/</i><a href="../en/articles/gui-without-gpu.html">EN</a><i>/</i><a href="../it/articles/gui-without-gpu.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Поддержать</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Когда хочется красивый GUI, а gpu нет</h1><div class="ameta"><span>8 октября 2019</span><span>3 мин</span></div></div>
+  <article class="prose">
+    <p>Обычно для рабочих утилит не требуется вменяемый UI, с кнопками, списками, окнами, поддержкой мыши и прочей мелочевкой, большинство рабочих «хотелок» можно упаковать в скрипты и иногда запускать их с параметром --help, и так будет даже правильней с точки зрения настройки и масштабирования. Все становится хуже, когда тулами начинают пользоваться не только команда разработки, но и сторонние люди. А они не всегда готовы вникать в стройные мысли, уложенные в строчки кода. И тогда приходится городить UI, а он у разработчиков выходит обычно простой, квадратный, функциональный и совсем скучный. Некоторое время назад я работал над небольшой системой управления вентиляцией/обогрева/камерами и еще того «что придумает вон тот дядечка в желтой каске» для подземной автостоянки.</p>
+    <img src="../assets/articles/gui-without-gpu/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>(Здесь была картинка с UI системы, но разработчик попросил её убрать. Если вам не хочется читать о прогулках по граблевому полю, то ссылки на гитхаб в конце статьи)</p>
+    <p>Система была построена на китайском нонейм SoC, для которой производитель расстарался портировать SDL фреймворк первой версии. Внутренние тулы и скрипты доработали до такой степени, что они превратились в развесистый и «красивый» макет c вкладками, списками, попапами, тенями, градиентом, прозрачностью и другими плюшками.</p>
+    <p>Для реализации всех красивостей был выбран nanogui, простой и неприхотливый, и при этом «могущий» всё что было нужно. Ровно было на бумаге, да забыли про OpenGL<s>овраги</s>. Почти полностью реализованный UI системы управления стали запускать на железе, а там черный экран, все инициализации OpenGL3 проходят без ошибок, буферы ставятся, а шейдеры компилятся, но нет… черный экран, под каким углом не посмотри.</p>
+    <p>Сначала грешили на мои кривые руки, потом на руки Антохи-разработчика, ответственного за драйвера и железо, потом запустили тестовый пример рендера треугольника из состава сдк SoC, и снова черный экран, документацию и примеры как обычно читают в последнюю очередь.</p>
+    <p>Что-то тут неправильно подумали мы с коллегой и пошли сначала на китайский форум, а не найдя там внятных ответов уже и к разработчику, ответ был неутешительный, реализации opengl нет, и скорее всего не будет, потому что линейку снимают с производства.<br />— А как же SDL фреймворк? — спросили мы<br />— Рисуем попиксельно в видеопамять. — Ответили нам наши китайские друзья.</p>
+    <p>В тот день я увидел грустные глаза программиста, который подсчитывает сколько LoC он отправит в /dev/null. Но бросать уже готовое решение было очень обидно, <s>(в интернетах найдется всё)</s> оказывается жить без OpenGL в nanogui можно на software рендере.</p>
+    <p>Только жить получается очень медленно, на большом ПК пару секунд на фрейм, на китайском чуде инженерной мысли уже примерно 20-25 секунд для отрисовки. Тогда решили рендерить не весь UI сразу, а только нужные (измененные) части виджетов, но даже в таком режиме, со всеми хаками и оптимизациями выходило больше 10 секунд на один фрейм, нежизнеспособно…</p>
+    <p>Покурив немного примеры сдк выяснили, что копирование готовых текстур в видеопамять «мгновенное» (по сравнению с 10 секундами конечно), и занимает примерно 1мс на текстуру 512х512 без прозрачности и 2мс для такой же с прозрачностью, если копировать несколько таких текстур друг за другом то время растет нелинейно катастрофически, связано это оказалось с ограниченным объемом буфера видеопамяти, переполнение которого приводило к сбросу буфера и рендеру того что было на экран (велик не мой, он уже там стоял), т.е. для не совсем мертвого интерфейса мы можем копировать не более 50-100 текстур за фрейм и не сразу, а только дождавшись пока видеодрайвер заберет данные из буфера.</p>
+    <p>Следующей итерацией стал рендер виджета в собственную текстуру в потоке, а на время создания текстуры виджет рисовался примерно похожим на финальный результат, только квадратным способом, рисовать всякие линии, фигуры можно было сразу в видеопамять бесплатно.</p>
+    <p>Почти победив чудо китайской мысли «без» GPU, все таки нельзя назвать 20 FPS достойным результатом, и почти сдав проект, я попросил у заказчика разрешения забрать часть наработок в опенсорс. Первый SDL сейчас не очень в моде, поэтому было решено использовать рендер nanogui в software режиме на SDL2 и выложить это на гитхабе. Может кому понадобится :)</p>
+    <p>Дочитав до конца статью, %хабраюзер% вправе спросить, а зачем было городить эту кучу кода ради скругленных уголков и теней? Во первых это красиво (с), во вторых «вон тот дядечка в желтой каске» уже оплатил разработку системы и скругленные уголки там, к сожалению, (или счастью) попали в ТЗ, осталось сделать их с градиентом и добавить немного теней.</p>
+    <p>Вот такое было оригинальное лето 2017 года в солнечном Сочи.</p>
+    <p><strong>Так выглядит OpenGL рендер</strong></p>
+    <img src="../assets/articles/gui-without-gpu/02.jpg" alt="" class="post-image" loading="lazy" />
+    <p><strong>Так выглядит software рендер на ПК</strong></p>
+    <img src="../assets/articles/gui-without-gpu/03.jpg" alt="" class="post-image" loading="lazy" />
+    <p><strong>Ссылки</strong>:</p>
+    <p><a href="https://github.com/wjakob/nanogui" target="_blank" rel="noopener">Оригинальный wjakob/nanogui</a><br /><a href="https://github.com/syoyo/nanovg-nanort" target="_blank" rel="noopener">NanoVG software render</a><br /><a href="https://github.com/dalerank/nanogui-sdl" target="_blank" rel="noopener">NanoGUI + SDL + software render</a></p>
+    <p>P.S. Не верьте <s>китайцам</s>разработчикам, говорящим о наличие OpenGL в системе, проверяйте работоспособность всех компонентов, знать бы еще как :)</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Ещё по теме">
+      <h2>Ещё по теме</h2>
+      <ul>
+      <li class="lane-cpp"><a href="imgui-loader.html">Кручу, верчу, imgui loader нарисовать хочу…</a><div class="pmeta"><span>12 октября 2022</span><span>3 мин</span></div></li>
+      <li class="lane-cpp"><a href="not-unity-alone.html">Не Unity единым…</a><div class="pmeta"><span>4 ноября 2023</span><span>15 мин</span></div></li>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Обобщения в C++ (часть 2)</a><div class="pmeta"><span>18 марта 2026</span><span>26 мин</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Все статьи</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — собрано и размещено на GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/feed.xml">RSS</a></span></div></footer>
+<script src="../site.js" defer></script>
+</body></html>

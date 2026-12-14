@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ночью все кошки серы, а using'и одинаковы — dalerank</title>
+<meta name="description" content="Почему два одинаковых using-объявления в пространстве имён компилятор глотает молча, а в блоке функции старый стандарт считал то же самое ошибкой, история CWG Issue 36 и исправления в C++03, почему using в классе не импортирует внешние имена и как директива using namespace и using-объявление в двух соседних строках одной функции приводят к двум разным переменным с одним именем x." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/all-usings-look-alike.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://dalerank.github.io/articles/all-usings-look-alike.html" />
+<meta property="og:title" content="Ночью все кошки серы, а using'и одинаковы — dalerank" />
+<meta property="og:description" content="Почему два одинаковых using-объявления в пространстве имён компилятор глотает молча, а в блоке функции старый стандарт считал то же самое ошибкой, история CWG Issue 36 и исправления в C++03, почему using в классе не импортирует внешние имена и как директива using namespace и using-объявление в двух соседних строках одной функции приводят к двум разным переменным с одним именем x." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/all-usings-look-alike/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Статьи</a><a href="../index.html#books">Книги</a><a href="../index.html#topics">Темы</a><a href="../about.html">Обо мне</a></nav>
+  <div class="actions"><span class="lang"><a class="on" href="all-usings-look-alike.html">RU</a><i>/</i><a href="../en/articles/all-usings-look-alike.html">EN</a><i>/</i><a href="../it/articles/all-usings-look-alike.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Поддержать</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Ночью все кошки серы, а using'и одинаковы</h1><div class="ameta"><span>26 марта 2026</span><span>4 мин</span></div></div>
+  <article class="prose">
+    <img src="../assets/articles/all-usings-look-alike/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Одной из самых сложных частей C++ до сих пор считаются правила поиска имён, и ошибки связанные с name lookup проявляются обычно уже в рантайме. Код компилится и даже работает какое-то время, но при свете луны ведёт себя не так как ожидает программист. За простыми  идентификаторами скрывается многоуровневая система областей видимости, категорий имён и специальных правил, и очень многое в нашем текущем стандарте растёт прямиком из восьмидесятых, частенько без изменений. Давайте посмотрим как компилятор видит имена в C++, какие области видимости существуют и почему они ведут себя по-разному.</p>
+    <p>В C++ есть несколько типов областей видимости, вы наверное сходу назовёте глобальное пространство имён, область параметров шаблона, область видимости класса и область параметров функции, но также есть блочная область видимости и область видимости перечислений. Между этими областями есть исторически сложившаяся асимметрия, которая частенько удивляет: два объявления using, которые вводят одно и то же имя в одну и ту же область видимости внутри пространства имён компилятор съест без возражений, но если попытаться сделать то же самое других областях видимости, то получим ошибку на повторное объявление. В серии статей про "нескучное программирование" я разбираю скользкие случаи и как мы докатились до такого. Это продолжение темы, начатой в <a href="pragmatic-names.html">"Важны ли компилятору имена"</a>, поэтому чтобы картинка была цельной, лучше пробежать её по диагонали.</p>
+    <hr />
+    <p>Сначала рассмотрим пространство имён, где повторное using-объявление одного и того же имени считается безвредным:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+namespace demo {
+    using lib::value;
+    using lib::value; // абсолютно корректно
+
+    void f() {
+        value = 10;   // однозначно lib::value
+    }
+}</code></pre>
+    <p>Здесь оба using lib::value; вводят одно и то же имя в одну и ту же область видимости пространства имён demo. Компилятор воспринимает второе объявление как безобидное повторение первого и никакой новой сущности не создаётся, и никакой конфликт не возникает. А вот в пространстве блока исторически было иначе на бумаге:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+void f() {
+    using lib::value;
+    using lib::value; // ошибка компиляции: повторное объявление (до 99 года)
+
+    value = 10;
+}</code></pre>
+    <p>Забавно, что это как раз тот случай, где практика обогнала формальную формулировку: GCC и майки такое обычно принимали, хотя в старых редакциях стандарта пример описывался строже. Потом комитет это расхождение признал и правило подтянули к тому, как код уже жил в реальных компиляторах. CWG Issue 36 (<a href="https://cplusplus.github.io/CWG/issues/36.html" target="_blank" rel="noopener">https://cplusplus.github.io/CWG/issues/36.html</a>) ссылается на С++98 §7.3.3/9, где был такой пример:</p>
+<pre style="margin:1.4rem 0"><code>namespace A { int i; }
+
+namespace A1 {
+    using A::i;
+    using A::i;  // OK: double declaration
+}
+
+void f() {
+    using A::i;
+    using A::i;  // error: double declaration
+}</code></pre>
+    <p>И сравнение там было вполне здравое: если повторное объявление функции допустимо, то почему повторный using в аналогичной ситуации должен внезапно ломаться.</p>
+<pre style="margin:1.4rem 0"><code>void f() {
+    void g();
+    void g();  // well-formed 
+               // повторное объявление функции допустимо
+}</code></pre>
+    <p>Тогда же был размещен Proposed Resolution (04/99), который фактически разрешал игнорировать это правило, то есть комитет согласился, что это была ошибка в стандарте, и в C++03 §7.3.3/9 текст был исправлен и повторная using-декларация одного и того же имени в одном скоупе стала разрешённой. Идем дальше, отдельная история, и уже без спорных трактовок, это область класса:</p>
+<pre style="margin:1.4rem 0"><code>struct S {
+    using lib::value; // error: using-declaration for 
+                      // non-member at class scope
+};</code></pre>
+    <p>Здесь ошибка не в том, что value переменная, а в том, что в классе using не является универсальным импортом внешних имен, он работает для имен из базовых классов, а lib базовым классом не является. И самый показательный пример на смешение двух разных механизмов:</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // директива using
+
+    void f() {
+        using C::x;      // using-объявление
+
+        A::x = 1;
+        x = 2;
+    }
+}</code></pre>
+    <p>Давайте разберёмся, что здесь происходит: директива using namespace B; не объявляет никаких имён непосредственно внутри A, а лишь говорит компилятору: «если при поиске имени внутри A понадобится заглянуть наружу, считай, что имена из B доступны». Это важный момент, потому что директива <em>не вводит</em> x в текущую область видимости, а только расширяет правила поиска.</p>
+    <p>Совсем иначе ведёт себя using C::x; внутри функции f, и такая конструкция уже считается объявлением, которое напрямую вводит имя <strong><em>x</em></strong> в блочную область видимости функции f. Вот с этого момента x внутри f будет локальным именем и синонимом для C::x.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1;</code></pre>
+    <p>Здесь используется квалифицированное имя, поэтому компилятор ищет x именно внутри пространства имён A. В самом A переменной x нет, но из-за директивы using namespace B имя B::x становится видимым как член A для квалифицированного поиска, поэтому эта строка однозначно обращается к B::x. А теперь следующая строка:</p>
+<pre style="margin:1.4rem 0"><code>x = 2;</code></pre>
+    <p>Это уже неквалифицированное имя и по правилам поиска имён компилятор сначала выполняет поиск в самой внутренней области видимости, т.е. в блоке функции f. И там он находит using C::x;, то есть локальное имя <strong><em>x</em></strong>, связанное с C::x, на этом поиск завершается, и B::x даже не рассматривается, поэтому получается весьма неожиданный, но полностью подходящий под стандарт результат, когда в одной и той же функции, в двух соседних строках мы работаем с двумя разными переменными, интуитивно имеющими одно имя.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1; // обращение к B::x
+x = 2;    // обращение к C::x</code></pre>
+    <p>И это как раз тот момент, где name lookup делают “кусь” даже опытным разработчикам. А теперь представьте использование <strong><em><u>using </u></em></strong>в большом листинге с функциями на пару экранов. Уверены что удержите эти неймспейсы в голове и сможете такое обнаружить при беглом ревью? Вот и я тут тоже бывает плаваю, поэтому юзинги на ревью – это еще один красный флаг, что человек делает что-то не то.</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // директива using
+
+    void f() {
+        using C::x;     // using-объявление
+
+        A::x = 1;
+        x = 2;
+    }
+}
+
+int main() {
+    A::f();
+    printf("A::x: %d\n", A::x);
+    printf("B::x: %d\n", B::x);
+    printf("C::x: %d\n", C::x);
+    return 0;
+}
+
+Program stdout
+A::x: 1
+B::x: 1
+C::x: 2</code></pre>
+    <p>Про то как и сам компилятор может путаться в именах, а компиляторов у нас как минимум три, и поведения, соответсвенно тоже будет три, <a href="compilers-confused-names.html">в следующей статье</a>.</p>
+    <p>З.Ы. Я периодически мучаю людей этой софистикой и примером выше на собесах, просто чтобы понять сталкивался ли кандидат с этими вещами в проде или нет, к сожалению почти 80% затрудняются с ответом на этот, казалось бы простой, вопрос.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Ещё по теме">
+      <h2>Ещё по теме</h2>
+      <ul>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Обобщения в C++ (часть 2)</a><div class="pmeta"><span>18 марта 2026</span><span>26 мин</span></div></li>
+      <li class="lane-cpp"><a href="compilers-confused-names.html">Компиляторы тоже путаются в именах</a><div class="pmeta"><span>14 апреля 2026</span><span>10 мин</span></div></li>
+      <li class="lane-cpp"><a href="simple-name-lookup.html">Простой поиск имён в C++</a><div class="pmeta"><span>22 апреля 2026</span><span>11 мин</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Все статьи</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — собрано и размещено на GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/x86asm.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../site.js" defer></script>
+</body></html>

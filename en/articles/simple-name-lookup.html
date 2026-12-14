@@ -33,7 +33,7 @@
   <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Simple name lookup in C++</h1><div class="ameta"><span>Apr 22, 2026</span><span>11 min</span></div></div>
   <article class="prose">
     <img src="../../assets/articles/simple-name-lookup/01.jpg" alt="" class="post-image" loading="lazy" />
-    <p>This is a continuation of the topic started in <a href="pragmatic-names.html">Do names matter to the compiler</a>, continued in <a href="https://habr.com/ru/articles/1015492/" target="_blank" rel="noopener">At night all cats are grey, and all using's are alike</a> (in Russian) and further in <a href="compilers-confused-names.html">Compilers get confused by names too</a>. If you haven't read them, it's better to skim through. Now we've gotten to such an interesting topic as qualified and unqualified lookup.</p>
+    <p>This is a continuation of the topic started in <a href="pragmatic-names.html">Do names matter to the compiler</a>, continued in <a href="all-usings-look-alike.html">At night all cats are grey, and all using's are alike</a> and further in <a href="compilers-confused-names.html">Compilers get confused by names too</a>. If you haven't read them, it's better to skim through. Now we've gotten to such an interesting topic as qualified and unqualified lookup.</p>
     <p>What is simple lookup of a name <code>n</code> in a scope <code>S</code>? It's the compiler mechanism that finds all declarations of <code>n</code> located directly in that scope. Simple? On the face of it, yes, but even this simple mechanism often doesn't work the way a developer expects.</p>
     <p>For example, we have a namespace <code>N</code> and a local variable <code>N</code>. Can they coexist? They can, because they live in different scopes. And can a namespace and a global variable with the same name? How did we get to this point — let's figure it out.</p>
     <p>The proper term from the standard is <em>unqualified name lookup</em>, but the phrase "simple lookup" is often used too. Before reading on, try to say what this simple piece of code prints (<a href="https://godbolt.org/z/3sjjY5zbd" target="_blank" rel="noopener">godbolt</a>).</p>
@@ -382,7 +382,7 @@ int main() {
       <h2>More on this topic</h2>
       <ul>
       <li class="lane-cpp"><a href="compilers-confused-names.html">Compilers get confused by names too</a><div class="pmeta"><span>Apr 14, 2026</span><span>10 min</span></div></li>
-      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizations in C++ (part 2)</a><div class="pmeta"><span>Mar 18, 2026</span><span>26 min</span></div></li>
+      <li class="lane-cpp"><a href="all-usings-look-alike.html">At night all cats are grey, and all using's are alike</a><div class="pmeta"><span>Mar 26, 2026</span><span>4 min</span></div></li>
       <li class="lane-cpp"><a href="disobedient-using.html">The disobedient using</a><div class="pmeta"><span>May 20, 2026</span><span>12 min</span></div></li>
       </ul>
     </nav>

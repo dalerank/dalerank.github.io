@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Гарри Поттер и имя типа в компайлтайм — dalerank</title>
+<meta name="description" content="Продолжение истории про имена enum, теперь имя структуры или класса в компайлтайм без typeid и RTTI через __PRETTY_FUNCTION__, std::array и index_sequence, и зачем это понадобилось окнам советников в движке Pharaoh." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/type-name-compile-time.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/type-name-compile-time.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/type-name-compile-time.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://dalerank.github.io/articles/type-name-compile-time.html" />
+<meta property="og:title" content="Гарри Поттер и имя типа в компайлтайм — dalerank" />
+<meta property="og:description" content="Продолжение истории про имена enum, теперь имя структуры или класса в компайлтайм без typeid и RTTI через __PRETTY_FUNCTION__, std::array и index_sequence, и зачем это понадобилось окнам советников в движке Pharaoh." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/type-name-compile-time/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Статьи</a><a href="../index.html#books">Книги</a><a href="../index.html#topics">Темы</a><a href="../about.html">Обо мне</a></nav>
+  <div class="actions"><span class="lang"><a class="on" href="type-name-compile-time.html">RU</a><i>/</i><a href="../en/articles/type-name-compile-time.html">EN</a><i>/</i><a href="../it/articles/type-name-compile-time.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Поддержать</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-abn" href="../topics/abnormal-programming.html">Ненормальное программирование</a><h1>Гарри Поттер и имя типа в компайлтайм</h1><div class="ameta"><span>29 августа 2024</span><span>3 мин</span></div></div>
+  <article class="prose">
+    <img src="../assets/articles/type-name-compile-time/01.jpg" alt="Пытаюсь понять почему код не компилится" class="post-image" loading="lazy" />
+    <p class="cap">Пытаюсь понять почему код не компилится</p>
+    <p>Пару лет назад я написал статью про получение <a href="enum-name-runtime.html">имен элементов enum</a> в моих любимых плюсах без использования <strong><em>typeid</em></strong>, макросов и черной магии, а то и вообще в компайлтайм. Хотя нет, немного магии там все же было. Это был интересный опыт, но особого применения в проде я так и не нашел, хотя коллеги начали активно использовать эту возможность чтобы итерироваться по enum в поисках нужного элемента по его строковому представлению. Оно конечно задумывалось наоборот, но как говорится, пасту в тюбик обратно не запихнешь, пользуются и то радость. И тут в домашнем игровом движке мне понадобился похожий функционал получения имени структуры или класса в компайлтайм, можно конечно было сделать через typeid, но в релизной сборке rtti планируется отключать, так что этот вариант не подходит. А конвертировать имя структуры в строку все же хочется. При чем тут Гарри и для чего это все нужно в конце статьи.</p>
+    <hr />
+    <p>И так как в домашнем проекте нет жестких рамком неиспользования стандартной библиотеки, то возможности готовых контейнеров вроде array/string_view сильно упростили код и вообще структуру всего решения. Получение имени типа в C++ та еще головная боль, казалось бы что известно компилятору на этапе сборки проекта должно легко доставаться какой-нибудь встроенной функцией вроде __builtin_typename, но этого как вы понимаете нет, и в грядущих стандартах тоже не предвится. Ближайший способ получить имя типа — это использовать <code>std::type_info::name</code>, который на этапе компиляции не существует, потому что еще не собрана таблица типов, с которой эта структура работает. Да и вообще <code>type_info </code>не гарантирует, что результат будет читаемым для человека.</p>
+    <p>Если вам интересно как я добрался до <strong><em>__PRETTY_FUNCTION__</em></strong>, об этом подробно рассписано <a href="enum-name-runtime.html">в прошлой статье</a>. Не буду повторяться, начну с того места, что возможность получить человеко-читаемую информацию в относительно любом месте кода есть. Если обернуть нужный тип в шаблонную функцию, добавив внутрь секретный вызов и сохранить куда-то результат, то имя типа прекрасно видно.</p>
+    <img src="../assets/articles/type-name-compile-time/02.jpg" alt="Программисты балуются с шаблонами" class="post-image" loading="lazy" />
+    <p class="cap">Программисты балуются с шаблонами</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+constexpr std::string_view type_name_to_str() {
+    std::string_view function = __PRETTY_FUNCTION__;
+
+    std::string_view prefix = "constexpr std::string_view type_name_to_str() [with T = ";
+    std::string_view suffix = "]";
+
+    auto start = function.find(prefix) + prefix.size();
+    auto end = function.rfind(suffix);
+
+    return function.substr(start, end - start);
+}
+
+int main() {
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;int&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;double&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;std::string&gt;() &lt;&lt; std::endl;
+}</code></pre>
+    <p>Поиграться можно тут (<a href="https://godbolt.org/z/1nnad15zh" target="_blank" rel="noopener">godbolt</a>), выхлоп кланга нам пока не интересен, главное что он тоже позволяет провернуть такой трюк. Отпиливание префикса и постфикса не слишком сложная задача, поэтому весь код приведен сразу. Отдельно напомню, то приведенная логика работает как с оптимизациями, так и без, это важно потому что компилятор мог запросто выкинуть ненужную информацию вроде той, что возвращает <strong><em>__PRETTY_FUNCTION__</em></strong> в релизе, заменим имя типа первым попавшимся набором символов.</p>
+    <pre style="margin:1.4rem 0"><code>x86-64 gcc (trunk)
+Program returned: 0
+Program stdout
+Type name: int; std::string_view = std::basic_string_view&lt;char&gt;
+Type name: double; std::string_view = std::basic_string_view&lt;char&gt;
+Type name: std::__cxx11::basic_string&lt;char&gt;; std::string_view = std::basic_string_view&lt;char&gt;
+
+
+x86-64 clang (trunk)
+Program returned: 139
+Program stderr
+terminate called after throwing an instance of 'std::out_of_range'
+  what():  basic_string_view::substr: __pos (which is 52) &gt; __size (which is 42)
+Program terminated</code></pre>
+    <p>К сожалению, в C++17 нет способа создать <code>constexpr </code>строку, поэтому придётся сделать это через std::array&lt;char&gt;, который умеет инициализироваться в компайлтайм. Но просто передать туда строку тоже не получится, потому что инициализация std::array происходит поэлементно, а вывод <strong><em>__PRETTY_FUNCTION__</em></strong> это <code>const char *</code> по факту. В строке, даже constexpr, можно обращаться к отдельным элементам по индексу. Если воспользоваться этим свойством, то можно разбить строку на отдельные символы, и далее полученную последоваться отправить в конструктор std::array.</p>
+    <p>Итак давайте соберем все вместе, и чтобы это все работало без простыни кода, воспользуемся умением компилятора автоматически выводить типы аргументов шаблона. А индексы сгенерируем через <code>std::make_index_sequence&lt;N&gt;</code>, где N это длина изначальной строки. Массив здесь выступает в роли промежуточного хранилища, в конце которого идет терминальный символ, я не нашел с сожалению более красивого способа сформировать строку.</p>
+    <pre style="margin:1.4rem 0"><code>std::index_sequence&lt;Idxs...&gt; - здесь будут лежать индексы символов в строке
+std::string_view - здесь будет лежать сами данных из __PRETTY_FUNCTION__ 
+std::array - сюда через конструктор мы положим данные из строки поэлементно
+
+template &lt;size_t ... Idxs&gt;
+constexpr auto str_to_array(std::string_view str, std::index_sequence&lt;Idxs...&gt;) {
+  return std::array{ str[Idxs]..., '\0' };
+}</code></pre>
+    <img src="../assets/articles/type-name-compile-time/03.jpg" alt="Иногда компилируется полная фигня" class="post-image" loading="lazy" />
+    <p class="cap">Иногда компилируется полная фигня</p>
+    <p>Возвращаясь к самому первому примеру кода из статьи, можно его немного дописать, чтобы иметь возможность получать искомую строку в нормальном виде. (<a href="https://godbolt.org/z/h8Wq1hrhK" target="_blank" rel="noopener">godbolt</a>).</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+constexpr auto type_name_str()
+{
+  constexpr auto suffix   = "]";
+  constexpr auto prefix   = std::string_view{"with T = "};
+  constexpr auto function = std::string_view{__PRETTY_FUNCTION__};
+
+  constexpr auto start = function.find(prefix) + prefix.size();
+  constexpr auto end = function.rfind(suffix);
+
+  constexpr auto name = function.substr(start, (end - start));
+  return str_to_array(name, std::make_index_sequence&lt;name.size()&gt;{});
+}
+
+int main() {
+    std::cout &lt;&lt; (char*)type_name_str&lt;std::string&gt;().data() &lt;&lt; std::endl;
+}</code></pre>
+    <p>Очевидный минус такого решения это неудобный синтаксис вызова, чтобы приблизить его к синтаксису стандартной библиотеки и помочь компилятору закешировать уже найденные типы надо добавить синтаксического сахара и привести к более привычному виду (<a href="https://godbolt.org/z/e956Whj9o" target="_blank" rel="noopener">godbolt</a>)</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+struct type_name_holder {
+  static inline constexpr auto value = type_name_str&lt;T&gt;();
+};
+
+template &lt;typename T&gt;
+constexpr std::string_view type_name() {
+  constexpr auto&amp; value = type_name_holder&lt;T&gt;::value;
+  return std::string_view{value.data(), value.size()};
+}
+
+int main() {
+    std::cout &lt;&lt; type_name&lt;std::string&gt;() &lt;&lt; std::endl;
+}</code></pre>
+    <h3>А зачем вообще это надо?</h3>
+    <img src="../assets/articles/type-name-compile-time/04.jpg" alt="" class="post-image" loading="lazy" />
+    <p>В свободное время я восстанавливаю игру и движок старенького <a href="https://github.com/dalerank/Akhenaten" target="_blank" rel="noopener">ситибилдера Pharaoh</a>, добрался наконец до интерфейса советников, и тут, уважаемый хабражитель, мне захотелось странного - авторегистрации классов окон советников и перегрузки интерфейса, да и вообще любых свойств, на лету в рантайме. Хотрелоад плюсовых структур из конфигов выходит за рамки этой статьи, но для того, чтобы знать свойства какого типа изменились надо иметь имя этого типа гдето в полях класса. Можно делать это например руками, как-то так, поначалу так и было:</p>
+    <pre style="margin:1.4rem 0"><code>namespace ui {
+struct advisor_ratings_window : public advisor_window {
+    static constexpr inline const char * TYPEN = "advisor_ratings_window";
+    virtual int handle_mouse(const mouse *m) override { return 0; }
+...</code></pre>
+    <p>Воспользовавшись описанным выше кодом, можно сделать меньше ручной работы и привести это к виду.</p>
+    <pre style="margin:1.4rem 0"><code>struct advisor_window : public ui::widget {
+    bstring128 section;
+    advisor_window(pcstr s) : section(s) {
+...
+
+template&lt;typename T&gt;
+struct advisor_window_t : public advisor_window {
+    inline advisor_window_t() : advisor_window(type_name&lt;T&gt;().data()) {
+...
+
+struct advisor_ratings_window : public advisor_window_t&lt;advisor_ratings_window&gt; {
+    virtual int handle_mouse(const mouse *m) override
+...</code></pre>
+    <p>В итоге получаем структуру, которая с минимальным ручным вмешательством хранит свой тип, по которому мы можем её ассоциировать в конфигах игры, и например поддерживать хотрелоад по имени типа.</p>
+    <pre style="margin:1.4rem 0"><code>advisor_ratings_window = {
+  ui : {
+		background 		 : outer_panel({size:[40, 27]}),
+		background_image : image({pack:PACK_UNLOADED, id:2, pos :[60, 38]}),
+...</code></pre>
+    <details class="code"><summary>Скрытый текст</summary><div class="spoiler-body" style="padding:14px 20px">
+      <img src="../assets/articles/type-name-compile-time/05.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../assets/articles/type-name-compile-time/06.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../assets/articles/type-name-compile-time/07.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../assets/articles/type-name-compile-time/08.jpg" alt="" class="post-image" loading="lazy" />
+    </div></details>
+    <p>Кстати если кто помнит Zeus: Master of Olympus game <br />то для него недавно тоже <a href="https://github.com/MaurycyLiebner/eZeus" target="_blank" rel="noopener">открыли open-source port</a>, скрестил пальцы, чтобы ребятам хватило терпения после 5 лет продолжить работу над проектом.</p>
+    <img src="../assets/articles/type-name-compile-time/09.jpg" alt="" class="post-image" loading="lazy" />
+    <h3>При чем тут Гарри?</h3>
+    <p>Я наконец добрался до прочтения этого произведения и с первых страниц меня не отпускает впечатление что магия Хогвардса и процесс компиляции шаблонов в C++ находятся где-то на одном слое мироздания. Как и в магии, если неправильно сформулировать «заклинание», результат может быть совершенно иным, чем ожидалось. Буквально на днях, кто-то из партнеров запустил нам парочку Огров в подвал, третий день отловить не можем, хоть весь подвал за эти дни отреверчивай.</p>
+    <img src="../assets/articles/type-name-compile-time/10.jpg" alt="Скомпилилось!" class="post-image" loading="lazy" />
+    <p class="cap">Скомпилилось!</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Ещё по теме">
+      <h2>Ещё по теме</h2>
+      <ul>
+      <li class="lane-abn"><a href="strings-in-engines.html">Строки в игровых движках</a><div class="pmeta"><span>5 сентября 2024</span><span>15 мин</span></div></li>
+      <li class="lane-abn"><a href="boss-its-all-gone.html">Шеф, всё пропало</a><div class="pmeta"><span>7 октября 2024</span><span>12 мин</span></div></li>
+      <li class="lane-abn"><a href="unity-cow-strings.html">Как Unity отказались от своих строк</a><div class="pmeta"><span>29 октября 2024</span><span>7 мин</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Все статьи</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — собрано и размещено на GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/feed.xml">RSS</a></span></div></footer>
+<script src="../site.js" defer></script>
+</body></html>

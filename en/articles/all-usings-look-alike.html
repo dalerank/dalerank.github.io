@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>At night all cats are grey, and all using's are alike — dalerank</title>
+<meta name="description" content="Why the compiler silently swallows two identical using-declarations in a namespace while the old standard called the same thing in a function block an error, the story of CWG Issue 36 and the C++03 fix, why using inside a class doesn’t import outside names, and how a using-directive and a using-declaration in two neighbouring lines of one function end up meaning two different variables named x." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/all-usings-look-alike.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/en/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:url" content="https://dalerank.github.io/en/articles/all-usings-look-alike.html" />
+<meta property="og:title" content="At night all cats are grey, and all using's are alike — dalerank" />
+<meta property="og:description" content="Why the compiler silently swallows two identical using-declarations in a namespace while the old standard called the same thing in a function block an error, the story of CWG Issue 36 and the C++03 fix, why using inside a class doesn’t import outside names, and how a using-directive and a using-declaration in two neighbouring lines of one function end up meaning two different variables named x." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/all-usings-look-alike/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articles</a><a href="../index.html#books">Books</a><a href="../index.html#topics">Topics</a><a href="../about.html">About</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/all-usings-look-alike.html">RU</a><i>/</i><a class="on" href="all-usings-look-alike.html">EN</a><i>/</i><a href="../../it/articles/all-usings-look-alike.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Support</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>At night all cats are grey, and all using's are alike</h1><div class="ameta"><span>Mar 26, 2026</span><span>4 min</span></div></div>
+  <article class="prose">
+    <img src="../../assets/articles/all-usings-look-alike/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Name lookup rules are still considered one of the hardest parts of C++, and bugs related to name lookup usually show up only at runtime. The code compiles and even works for a while, but by the light of the moon it behaves not quite the way the programmer expects. Behind plain identifiers hides a multi-level system of scopes, name categories and special rules, and a great deal of our current standard grows straight out of the eighties, quite often unchanged. Let's look at how the compiler sees names in C++, what scopes exist and why they behave differently.</p>
+    <p>C++ has several kinds of scopes, and off the top of your head you'll probably name the global namespace, the template parameter scope, class scope and function parameter scope, but there is also block scope and enumeration scope. Between these scopes there is a historically grown asymmetry that tends to surprise people: two using-declarations that introduce the same name into the same scope inside a namespace will be swallowed by the compiler without a word of protest, but if you try to do the same thing in other scopes, you get a redeclaration error. In a series of articles about "non-boring programming" I go through the slippery cases and how we ended up here. This is a continuation of the topic started in <a href="pragmatic-names.html">"Do names matter to the compiler"</a>, so for the picture to be whole it's better to skim through that one first.</p>
+    <hr />
+    <p>First let's look at a namespace, where a repeated using-declaration of the same name is considered harmless:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+namespace demo {
+    using lib::value;
+    using lib::value; // perfectly valid
+
+    void f() {
+        value = 10;   // unambiguously lib::value
+    }
+}</code></pre>
+    <p>Here both using lib::value; introduce the same name into the same scope of namespace demo. The compiler treats the second declaration as a harmless repetition of the first, no new entity is created and no conflict arises. But in block scope things used to be different, at least on paper:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+void f() {
+    using lib::value;
+    using lib::value; // compile error: redeclaration (before '99)
+
+    value = 10;
+}</code></pre>
+    <p>The funny thing is that this is exactly the case where practice got ahead of the formal wording: GCC and the Microsoft folks usually accepted it, even though older editions of the standard described the example more strictly. Later the committee acknowledged the discrepancy, and the rule was pulled up to match how code was already living in real compilers. CWG Issue 36 (<a href="https://cplusplus.github.io/CWG/issues/36.html" target="_blank" rel="noopener">https://cplusplus.github.io/CWG/issues/36.html</a>) refers to C++98 §7.3.3/9, which had this example:</p>
+<pre style="margin:1.4rem 0"><code>namespace A { int i; }
+
+namespace A1 {
+    using A::i;
+    using A::i;  // OK: double declaration
+}
+
+void f() {
+    using A::i;
+    using A::i;  // error: double declaration
+}</code></pre>
+    <p>And the comparison made there was perfectly sane: if redeclaring a function is allowed, then why should a repeated using in a similar situation suddenly break.</p>
+<pre style="margin:1.4rem 0"><code>void f() {
+    void g();
+    void g();  // well-formed
+               // redeclaring a function is allowed
+}</code></pre>
+    <p>At the same time a Proposed Resolution (04/99) was posted that effectively allowed ignoring this rule, meaning the committee agreed it had been a mistake in the standard, and in C++03 §7.3.3/9 the text was fixed and a repeated using-declaration of the same name in the same scope became legal. Moving on, a separate story, and this time without any disputed interpretations, is class scope:</p>
+<pre style="margin:1.4rem 0"><code>struct S {
+    using lib::value; // error: using-declaration for
+                      // non-member at class scope
+};</code></pre>
+    <p>The error here isn't that value is a variable, but that inside a class using is not a universal import of outside names, it works for names from base classes, and lib is not a base class. And the most telling example of mixing two different mechanisms:</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // using-directive
+
+    void f() {
+        using C::x;      // using-declaration
+
+        A::x = 1;
+        x = 2;
+    }
+}</code></pre>
+    <p>Let's figure out what's going on here: the directive using namespace B; doesn't declare any names directly inside A, it only tells the compiler: "if, while looking up a name inside A, you need to look outside, consider the names from B available". This is an important point, because the directive <em>does not introduce</em> x into the current scope, it only extends the lookup rules.</p>
+    <p>using C::x; inside function f behaves quite differently, and that construct already counts as a declaration that directly introduces the name <strong><em>x</em></strong> into the block scope of function f. From that moment on, x inside f is a local name and a synonym for C::x.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1;</code></pre>
+    <p>Here a qualified name is used, so the compiler looks for x specifically inside namespace A. There is no variable x in A itself, but because of the directive using namespace B the name B::x becomes visible as a member of A for qualified lookup, so this line unambiguously refers to B::x. And now the next line:</p>
+<pre style="margin:1.4rem 0"><code>x = 2;</code></pre>
+    <p>This one is already an unqualified name, and by the name lookup rules the compiler first searches the innermost scope, i.e. the block of function f. And there it finds using C::x;, that is, the local name <strong><em>x</em></strong> bound to C::x, the lookup stops right there, and B::x isn't even considered, so we get a rather unexpected but fully standard-conforming result, where in one and the same function, in two neighbouring lines, we work with two different variables that intuitively have the same name.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1; // refers to B::x
+x = 2;    // refers to C::x</code></pre>
+    <p>And this is exactly the moment where name lookup bites even experienced developers. Now imagine <strong><em><u>using </u></em></strong>in a big listing with functions a couple of screens long. Sure you'll keep those namespaces in your head and spot something like this during a quick review? Well, I sometimes flounder here too, which is why usings in a review are one more red flag that the person is doing something wrong.</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // using-directive
+
+    void f() {
+        using C::x;     // using-declaration
+
+        A::x = 1;
+        x = 2;
+    }
+}
+
+int main() {
+    A::f();
+    printf("A::x: %d\n", A::x);
+    printf("B::x: %d\n", B::x);
+    printf("C::x: %d\n", C::x);
+    return 0;
+}
+
+Program stdout
+A::x: 1
+B::x: 1
+C::x: 2</code></pre>
+    <p>How the compiler itself can get confused by names, and we have at least three compilers, so there will be three behaviours as well, is a topic for <a href="compilers-confused-names.html">the next article</a>.</p>
+    <p>P.S. Every now and then I torment people at interviews with this sophistry and the example above, just to find out whether the candidate has run into these things in production or not, and sadly almost 80% struggle to answer this seemingly simple question.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="More on this topic">
+      <h2>More on this topic</h2>
+      <ul>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizations in C++ (part 2)</a><div class="pmeta"><span>Mar 18, 2026</span><span>26 min</span></div></li>
+      <li class="lane-cpp"><a href="compilers-confused-names.html">Compilers get confused by names too</a><div class="pmeta"><span>Apr 14, 2026</span><span>10 min</span></div></li>
+      <li class="lane-cpp"><a href="simple-name-lookup.html">Simple name lookup in C++</a><div class="pmeta"><span>Apr 22, 2026</span><span>11 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">All articles</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — built and hosted on GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/en/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/x86asm.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>

@@ -7,6 +7,14 @@
   <language>en</language>
   <atom:link href="https://dalerank.github.io/en/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Peculiarities of Industrial Senior Breeding</title>
+    <link>https://dalerank.github.io/en/articles/industrial-senior-breeding.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/en/articles/industrial-senior-breeding.html</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Craft</category>
+    <description>Forty years of game outsourcing through the eyes of an accountant who sells programmers in eight-hour portions, so the genius who fixed level loading in two weeks turns into a problem for the business, while the colleague with three months of meetings becomes a conference case study. Grades that change the price without changing the developer, unique engineering expertise in a quantity of 47, warehouse storage of programmers on the bench, offices moving to Moskovsk and Makedonsk, the One Team culture, why slave traders do not make their own games, and what neural networks are doing to this business model.</description>
+  </item>
+  <item>
     <title>When Engineers Play at Being Engineers</title>
     <link>https://dalerank.github.io/en/articles/engineers-playing-engineers.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/en/articles/engineers-playing-engineers.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Sun, 21 Jun 2026 09:00:00 +0000</pubDate>
     <category>Abnormal programming</category>
     <description>Part 4: friendship, object memory, and modern C++ — non-member non-friend, SOO/SSO, prohibiting heap, execute-around pointer, temporary proxy, nullptr, move constructor, boost mutant, deprecate and delete, function poisoning, rule of zero/three/five, most vexing parse, pass-key, and the spaceship operator.</description>
-  </item>
-  <item>
-    <title>How game GUIs get rewritten (Part 2)</title>
-    <link>https://dalerank.github.io/en/articles/game-gui-rewritten-2.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/en/articles/game-gui-rewritten-2.html</guid>
-    <pubDate>Wed, 17 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Abnormal programming</category>
-    <description>The sequel: game UI architecture along six independent axes — placement relative to the world (diegetic / HUD / meta / spatial / narrative, from Metroid Prime and Dead Space to Spec Ops and Hellblade), function, in-memory storage (scene graph, flat list, immediate mode, ECS), data flow (MVC/MVVM, reactive, unidirectional, data binding), layout (constraint, flexbox, anchors, RIMD), and rendering (canvas, layer, SDF, GPU-driven). Part 2.</description>
   </item>
 </channel>
 </rss>

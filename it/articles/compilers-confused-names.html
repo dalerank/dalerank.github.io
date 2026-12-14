@@ -33,7 +33,7 @@
   <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Anche i compilatori si confondono con i nomi</h1><div class="ameta"><span>14 aprile 2026</span><span>10 min</span></div></div>
   <article class="prose">
     <img src="../../assets/articles/compilers-confused-names/01.jpg" alt="" class="post-image" loading="lazy" />
-    <p>Questa è la continuazione del tema iniziato in <a href="../../en/articles/pragmatic-names.html">I nomi contano per il compilatore</a> e proseguito in <a href="https://habr.com/ru/articles/1015492/" target="_blank" rel="noopener">Di notte tutti i gatti sono grigi, e tutti gli using si somigliano</a> (in russo); se vuoi il quadro completo di come il compilatore trasforma il testo in un programma, allora senza capire il name lookup non potrai andare avanti.</p>
+    <p>Questa è la continuazione del tema iniziato in <a href="../../en/articles/pragmatic-names.html">I nomi contano per il compilatore</a> e proseguito in <a href="all-usings-look-alike.html">Di notte tutti i gatti sono grigi, e tutti gli using si somigliano</a>; se vuoi il quadro completo di come il compilatore trasforma il testo in un programma, allora senza capire il name lookup non potrai andare avanti.</p>
     <p>I nomi nel testo sorgente sono solo comode etichette per gli esseri umani: variabili, funzioni, tipi. Ma per il compilatore un nome è il punto di ingresso in un algoritmo piuttosto complesso che deve determinare in modo univoco <em>cosa esattamente intendevi</em>. Ed è qui che diventa interessante: lo stesso nome scritto in contesti diversi può significare cose completamente diverse, e talvolta niente del tutto, a seconda di dove e come viene usato.</p>
     <p>Il C++ è particolarmente insidioso qui. Il linguaggio è cresciuto nel corso di decenni, e le regole del name lookup si sono evolute insieme a esso: sono stati aggiunti namespace, template, ADL, two-phase lookup. Tutto questo non solo ha reso il modello più complesso, ma lo ha reso in alcuni punti poco intuitivo persino per gli sviluppatori esperti — e a ciò si aggiunge il fatto che i diversi compilatori hanno storicamente implementato queste regole in modo differente (ciascuno a modo suo), e parte di quelle differenze affiora ancora oggi nel codice.</p>
     <p>Non dovresti trattare il compilatore come una scatola nera, anche se il name lookup a volte sembra davvero magia; ma se lo scomponi in passi separati, vedi che dietro questa «magia» c'è un sistema di regole piuttosto rigoroso (anche se storicamente carico). Proverò a raccontartelo.</p>
@@ -221,8 +221,8 @@ int main() {
       <h2>Altro sull’argomento</h2>
       <ul>
       <li class="lane-cpp"><a href="simple-name-lookup.html">Il name lookup semplice in C++</a><div class="pmeta"><span>22 aprile 2026</span><span>11 min</span></div></li>
+      <li class="lane-cpp"><a href="all-usings-look-alike.html">Di notte tutti i gatti sono grigi, e tutti gli using si somigliano</a><div class="pmeta"><span>26 marzo 2026</span><span>4 min</span></div></li>
       <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizzazioni in C++ (parte 2)</a><div class="pmeta"><span>18 marzo 2026</span><span>26 min</span></div></li>
-      <li class="lane-cpp"><a href="disobedient-using.html">Lo using disobbediente</a><div class="pmeta"><span>20 maggio 2026</span><span>12 min</span></div></li>
       </ul>
     </nav>
     <!-- /related -->

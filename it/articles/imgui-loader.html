@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Giro, rigiro, un loader imgui voglio disegnare… — dalerank</title>
+<meta name="description" content="Come disegnare in imgui una decina di spinner di caricamento senza gif prerenderizzate né framework vettoriali, una coda che insegue la propria testa, archi con e senza traccia di sfondo, punti che saltano da uno all’altro, quasi uno yin-yang e settori che sfumano, e per finire il costruttore dichiarativo di Alexandrescu, che in C++14 sta in poche righe e accetta gli argomenti in qualsiasi ordine." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/imgui-loader.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/imgui-loader.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/imgui-loader.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/imgui-loader.html" />
+<meta property="og:title" content="Giro, rigiro, un loader imgui voglio disegnare… — dalerank" />
+<meta property="og:description" content="Come disegnare in imgui una decina di spinner di caricamento senza gif prerenderizzate né framework vettoriali, una coda che insegue la propria testa, archi con e senza traccia di sfondo, punti che saltano da uno all’altro, quasi uno yin-yang e settori che sfumano, e per finire il costruttore dichiarativo di Alexandrescu, che in C++14 sta in poche righe e accetta gli argomenti in qualsiasi ordine." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/imgui-loader/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/imgui-loader.html">RU</a><i>/</i><a href="../../en/articles/imgui-loader.html">EN</a><i>/</i><a class="on" href="imgui-loader.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Giro, rigiro, un loader imgui voglio disegnare…</h1><div class="ameta"><span>12 ottobre 2022</span><span>3 min</span></div></div>
+  <article class="prose">
+    <p>In uno dei miei progetti collaterali che usa <strong>imgui</strong> mi serviva una "girandolina" (loader, spinner, animazione di caricamento). Questo framework UI di serie non offre widget del genere, così ho deciso di farmene uno, il codice è semplice e di matematica non ce n'è quasi. L'ho mostrato a ocornut, è piaciuto anche a lui, e adesso il widget di base è in coda per l'integrazione in <strong>imgui</strong>. Ho cercato spinner interessanti su vari siti di interfacce web, e ce ne sono decine di tipi per tutti i gusti, anche in 3D, ma per lo più sono o prerender (gif) o animazioni vettoriali che per essere disegnate richiedono un framework a parte come cairo, mentre di algoritmi o di descrizioni di come funziona la cosa non se ne trovano quasi. Tutti gli spinner sono fatti nello stile "canto quello che vedo", un po' di matematica con seni/coseni per le coordinate, e si prova e riprova finché non comincia a somigliare alla trovata di un designer UI. Sì, sì, lo so che mentre<s> le astronavi solcano le distese del Teatro Bol'šoj </s>DALL·E 2 disegna "il sorriso della Madonna", scrivere qualcosa in C++, e per giunta una UI...</p>
+    <video class="post-image" src="../../assets/articles/imgui-loader/01.mp4" poster="../../assets/articles/imgui-loader/01.poster.jpg" style="width:332px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <hr />
+    <video class="post-image" src="../../assets/articles/imgui-loader/02.mp4" poster="../../assets/articles/imgui-loader/02.poster.jpg" style="width:174px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Tutto è cominciato con uno spinner semplice che disegna una coda che insegue la propria testa.  Non ricordo più dove l'ho visto, ma è una "girandolina" divertente con una logica da quattro soldi. _CalcCircleAutoSegmentCount() sceglie il numero ottimale di segmenti per il raggio di disegno corrente, in modo che la circonferenza sembri liscia, a_min/a_max sono l'angolo iniziale e quello finale dell'arco, e l'angolo finale lo scegliamo in modo che resti sempre 3 segmenti prima dell'inizio. Aggiungiamo un po' di colore ed ecco l'effetto che si vede nell'animazione.</p>
+    <details class="code"><summary>Codice</summary><pre><code>const size_t num_segments = _CalcCircleAutoSegmentCount(radius);
+float start = ImAbs(ImSin(ImGui::GetTime() * 1.8f) * (num_segments - 5));
+
+const float a_min = IM_PI * 2.0f * (start) / num_segments;
+const float a_max = IM_PI * 2.0f * (num_segments - 3) / num_segments;
+
+for (size_t i = 0; i &lt; num_segments; i++) {
+    const float a = a_min + (i / num_segments) * (a_max - a_min);
+    PathLineTo(ImVec2(centre.x + ImCos(a + ImGui::GetTime() * speed) * radius,
+               centre.y + ImSin(a + ImGui::GetTime() * speed) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/03.mp4" poster="../../assets/articles/imgui-loader/03.poster.jpg" style="width:426px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se blocchiamo l'inizio e la fine dell'arco su angoli dati, otteniamo spinner del tutto normali, con la traccia di sfondo se la volete, oppure senza. Per non scrivere codice complicato si disegna in due passate, prima la traccia di sfondo, poi il corpo dello spinner vero e proprio, e per l'inizio dell'arco usiamo il tempo corrente.</p>
+    <details class="code"><summary>Codice</summary><pre><code>const size_t num_segments = _CalcCircleAutoSegmentCount(radius);
+float start = ImGui::GetTime() * speed;
+const float bg_angle_offset = IM_PI * 2.f / num_segments;
+for (size_t i = 0; i &lt;= num_segments; i++) {
+    const float a = start + (i * bg_angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}
+PathStroke(bg, false, thickness);
+
+
+const float angle_offset = angle / num_segments;
+for (size_t i = 0; i &lt; num_segments; i++) {
+    const float a = start + (i * angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/04.mp4" poster="../../assets/articles/imgui-loader/04.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se sostituiamo il disegno continuo con dei punti, senza toccare la parte principale della logica otteniamo già un altro spinner. Sopra si può sovrapporre una linea continua, e allora l'avanzamento si vede in modo più evidente.</p>
+    <details class="code"><summary>Codice</summary><pre><code>float start = ImGui::GetTime() * speed;
+const float bg_angle_offset = IM_PI * 2.f / dots;
+dots = min(dots, 32);
+
+for (size_t i = 0; i &lt;= dots; i++) {
+    float a = start + (i * bg_angle_offset);
+    a = ImFmod(a, 2 * IM_PI);
+    AddCircleFilled(ImVec2(centre.x + ImCos(-a) * radius, centre.y + ImSin(-a) * radius), thickness / 2, color, 8);
+}
+
+window-&gt;DrawList-&gt;PathClear();
+const float d_ang = (mdots / dots) * 2 * IM_PI;
+const float angle_offset = (d_ang / dots);
+for (size_t i = 0; i &lt; dots; i++) {
+    const float a = start + (i * angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/05.mp4" poster="../../assets/articles/imgui-loader/05.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Un bell'effetto viene fuori se l'arco sopra i punti non lo disegniamo per intero ma a punti, la cui dimensione dipende dalla distanza dal centro dell'arco. Spostiamo l'angolo iniziale dell'arco in senso contrario al movimento dei punti e ne regoliamo la velocità, e a vederlo sembra che i punti saltino da uno all'altro.</p>
+    <details class="code"><summary>Codice</summary><pre><code>float def_nextdot = 0;
+float &amp;ref_nextdot = nextdot ? *nextdot : def_nextdot;
+
+auto thcorrect = [&amp;thickness, &amp;ref_nextdot, &amp;mdots, &amp;minth] (int i) {
+    const float nth = minth &lt; 0.f ? thickness / 2.f : minth;
+    return ImMax(nth, ImSin(((i - ref_nextdot) / mdots) * IM_PI) * thickness);
+};
+
+for (size_t i = 0; i &lt;= dots; i++) {
+    float a = start + (i * bg_angle_offset);
+    a = ImFmod(a, 2 * IM_PI);
+    float th = minth &lt; 0 ? thickness / 2.f : minth;
+
+    if (ref_nextdot + mdots &lt; dots) {
+        if (i &gt; ref_nextdot &amp;&amp; i &lt; ref_nextdot + mdots)
+            th = thcorrect(i);
+    } else {
+        if ((i &gt; ref_nextdot &amp;&amp; i &lt; dots) || (i &lt; ((int)(ref_nextdot + mdots)) % dots))
+            th = thcorrect(i);
+    }
+
+    AddCircleFilled(ImVec2(centre.x + ImCos(-a) * radius, centre.y + ImSin(-a) * radius), th, color, 8);
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/06.mp4" poster="../../assets/articles/imgui-loader/06.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Partendo da questa logica con il punto visualizzato in modo discreto si possono inventare ancora diversi spinner, per esempio con trasparenza variabile, con la dimensione dei punti o la distanza tra loro che cambia, oppure disegnando una linea invece di un punto. E perché i punti si spostino in modo più discreto bisogna tagliare la parte frazionaria dell'angolo del segmento d'arco.</p>
+    <details class="code"><summary>Codice</summary><pre><code>float start = (float)ImGui::GetTime() * speed;
+float astart = ImFmod(start, IM_PI / dots);
+start -= astart;  // discretizzazione del movimento del punto
+const float bg_angle_offset = IM_PI / dots;
+dots = ImMin&lt;size_t&gt;(dots, 32);
+
+for (size_t i = 0; i &lt;= dots; i++) {
+  float a = start + (i * bg_angle_offset);
+  ImColor c = color;
+  c.Value.w = ImMax(0.1f, i / (float)dots);
+  AddCircleFilled(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius), thickness, c, 8);
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/07.mp4" poster="../../assets/articles/imgui-loader/07.poster.jpg" style="width:418px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Si possono mettere i punti in fila e giocare con il seno del tempo, legandolo allo spostamento sull'asse X\Y, alla trasparenza o alla dimensione del punto. Tutto questo dà effetti diversi con una logica praticamente identica. E sostituendo i punti con delle linee si ottiene un tipo di spinner del tutto diverso.</p>
+    <video class="post-image" src="../../assets/articles/imgui-loader/08.mp4" poster="../../assets/articles/imgui-loader/08.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <details class="code"><summary>Codice</summary><pre><code>// Y
+float a = start + (IM_PI - i * offset);
+float sina = ImSin(a * heightSpeed);
+float y = centre.y + sina * thickness * heightKoeff;
+if (y &gt; centre.y)
+  y = centre.y;
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), y), thickness, color, 8);
+
+// Fade
+float a = start + (IM_PI - i * offset);
+ImColor c = color;
+c.Value.w = ImMax(0.1f, ImSin(a * heightSpeed));
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), thickness, c, 8);
+
+// Radius
+const float a = start + (IM_PI - i * offset);
+const float th = thickness * ImSin(a * heightSpeed);
+ImColor fade_color = color;
+fade_color.Value.w = 0.1f;
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), thickness, fade_color, 8);
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), th, color, 8);
+
+// Moving
+ const float a = start + (i * IM_PI / dots);
+float th = thickness;
+offset =  ImFmod(start + i * (size.x / dots), size.x);
+if (offset &lt; thickness)
+  th = offset;
+if (offset &gt; size.x - thickness)
+  th = size.x - offset;
+
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x + offset, centre.y), th, color, 8);</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/09.mp4" poster="../../assets/articles/imgui-loader/09.poster.jpg" style="width:352px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Se disegniamo la traccia di sfondo in modo non uniforme, aumentando a poco a poco lo spessore della linea, viene fuori quasi uno yin-yang. Si può giocare con il raggio delle due metà e con il movimento inverso o diretto.</p>
+    <details class="code"><summary>Codice</summary><pre><code>сonst float angle_offset = angle / num_segments;
+const float th = thickness / num_segments;
+for (size_t i = 0; i &lt; num_segments; i++) {
+  const float a = startI + (i * angle_offset);
+  const float a1 = startI + ((i + 1) * angle_offset);
+  window-&gt;DrawList-&gt;AddLine(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius),
+                            ImVec2(centre.x + ImCos(a1) * radius, centre.y + ImSin(a1) * radius),
+                            colorI,
+                            th * i);
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/10.mp4" poster="../../assets/articles/imgui-loader/10.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Anche se facciamo correre archi sottili intorno alla traccia di sfondo otteniamo un effetto interessante.</p>
+    <details class="code"><summary>Codice</summary><pre><code>for (size_t i = 0; i &lt;= num_segments; i++) {
+  const float a = start + (i * bg_angle_offset);
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius1, centre.y + ImSin(a) * radius1));
+}
+PathStroke(bg, false, thickness);
+
+const float angle_offset = angle / num_segments;
+for (size_t arc_num = 0; arc_num &lt; arcs; ++arc_num) {
+    window-&gt;DrawList-&gt;PathClear();
+    float arc_start = 2 * IM_PI / arcs;
+    for (size_t i = 0; i &lt; num_segments; i++) {
+      const float a = arc_start * arc_num + start + (i * angle_offset);
+      PathLineTo(ImVec2(centre.x + ImCos(a) * radius2, centre.y + ImSin(a) * radius2));
+    }
+    PathStroke(color, false, thickness);
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/11.mp4" poster="../../assets/articles/imgui-loader/11.poster.jpg" style="width:300px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Oppure si possono disegnare punti al posto degli archi, con il minimo di modifiche alla logica, ma lo spinner ha già tutt'altro aspetto. Per ultima si è infilata una variante con tre archi che ruotano a velocità diverse, il suo codice non lo riporto perché è banalissimo. Ma da questo effetto se ne può ricavare un altro, in cui gli archi cambiano lunghezza ruotando nello stesso verso o in versi opposti. In movimento rende meglio che a parole.</p>
+    <video class="post-image" src="../../assets/articles/imgui-loader/12.mp4" poster="../../assets/articles/imgui-loader/12.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <details class="code"><summary>Codice</summary><pre><code>for (size_t i = 0; i &lt;= 2 * num_segments; i++) { // l'arco bianco cresce più in fretta di quello rosso
+  const float a = start + (i * angle_offset);
+  if (i * angle_offset &gt; 2 * bofsset)
+    break;
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius1, centre.y + ImSin(a) * radius1));
+}
+
+for (size_t i = 0; i &lt; num_segments / 2; i++) { // l'arco rosso cresce fino a metà
+  const float a = start + (i * angle_offset);
+  if (i * angle_offset &gt; bofsset)
+    break;
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius2, centre.y + ImSin(a) * radius2));
+}</code></pre></details>
+    <video class="post-image" src="../../assets/articles/imgui-loader/13.mp4" poster="../../assets/articles/imgui-loader/13.poster.jpg" style="width:764px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Per finire ho pubblicato i tipi rimanenti, e forse è interessante solo il primo, calcoliamo il seno del tempo nell'intervallo 0 - 720 gradi, e finché l'angolo resta dentro un arco ne cambiamo la trasparenza, oppure lo disegniamo opaco. Completato il giro intero facciamo la stessa cosa, ma ora tutti gli archi li disegniamo opachi, e nel settore in cui si trova in quel momento il seno del tempo aumentiamo gradualmente la trasparenza.</p>
+    <details class="code"><summary>Codice</summary><pre><code>for (size_t arc_num = 0; arc_num &lt; arcs; ++arc_num)
+{
+  for (size_t i = 0; i &lt;= num_segments + 1; i++) { // sfondo 
+    const float a = arc_angle * arc_num + (i * angle_offset) - IM_PI / 2.f - IM_PI / 4.f;
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+  }
+  const float a = arc_angle * arc_num;
+  ImColor c = color;
+  if (start &lt; IM_PI * 2.f) { // il primo giro è per il riempimento
+    c.Value.w = 0.f;
+    if (start &gt; a &amp;&amp; start &lt; (a + arc_angle)) { // riempiamo finché l'angolo è in questa sezione
+      c.Value.w = 1.f - (start - a) / arc_angle;
+    } else if (start &lt; a) { // l'angolo è oltre questa sezione
+      c.Value.w = 1.f;
+    }
+    c.Value.w = ImMax(0.05f, 1.f - c.Value.w);
+  } else { // il secondo giro è per lo spegnimento
+    const float startk = start - IM_PI * 2.f;
+    c.Value.w = 0.f;
+    if (startk &gt; a &amp;&amp; startk &lt; (a + arc_angle)) { // sfumiamo finché l'angolo è in questa sezione
+      c.Value.w = 1.f - (startk - a) / arc_angle;
+    } else if (startk &lt; a) {
+      c.Value.w = 1.f; // completamente sfumati
+    }
+    c.Value.w = ImMax(0.05f, c.Value.w);
+  }
+  PathStroke(c, false, thickness);
+}</code></pre></details>
+    <h3>Il costruttore dichiarativo di Alexandrescu</h3>
+    <p>Quando stavo ancora imparando a programmare (e a combinare guai), più o meno nel 2000-01, mi sono imbattuto in un articolo di Alexandrescu sul costruttore dichiarativo in una rivista (MSDN Magazine, mi pare, non ricordo con certezza). Il succo è questo, si implementa un tipo speciale di costruttore che accetta un numero arbitrario di parametri di tipi determinati e li gestisce in base al tipo e non alla posizione tra gli argomenti. All'epoca sembrava una cosa selvaggia e incomprensibile, grandi applicazioni per questa tecnica non ne vedevo, e per di più era realizzata con la magia nera di gcc e le macro, e in Visual Studio non partiva. Oggi, con il C++14, si fa in poche righe di codice.<br />Alla fine otteniamo un'espressione di questo tipo:</p>
+    <pre style="margin:1.4rem 0"><code>ImSpinner::Spinner&lt;e_st_angle&gt;("SpinnerAng", 
+                                Radius{16.f}, 
+                                Thickness{2.f}, 
+                                Color{255, 255, 255}, 
+                                BgColor{255, 255, 255, 128}, 
+                                Speed{8 * velocity},
+                                Angle{IM_PI});</code></pre>
+    <p>e se cambiamo l'ordine degli argomenti nella funzione, il risultato non cambia</p>
+    <pre style="margin:1.4rem 0"><code>ImSpinner::Spinner&lt;e_st_angle&gt;("SpinnerAng", 
+                                Angle{IM_PI}, 
+                                Speed{8 * velocity}, 
+                                BgColor{255, 255, 255, 128}, 
+                                Color{255, 255, 255}, 
+                                Thickness{2.f},
+                                Radius{16.f});</code></pre>
+    <p>Quando si è accumulata una decina di funzioni, ho pensato che in questo caso il declarative ctor sia del tutto praticabile. Di svantaggi ce ne sono parecchi, basti pensare alla necessità di usare gli <strong>strong types</strong>, ma l'articolo non parlava di questo.</p>
+    <p>Grazie per aver letto fino in fondo.</p>
+    <p><strong>P.S.</strong> non pretendo che l'articolo o il codice abbiano chissà quale valore tecnico, a volte una "sciocchezzuola ipnotica" si scrive in un paio di serate, l'ho messa su github (<a href="https://github.com/dalerank/imspinner" target="_blank" rel="noopener">https://github.com/dalerank/imspinner</a>) con licenza MIT.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-cpp"><a href="gui-without-gpu.html">Quando vuoi una GUI bella ma la GPU non c’è</a><div class="pmeta"><span>8 ottobre 2019</span><span>3 min</span></div></li>
+      <li class="lane-cpp"><a href="../../en/articles/not-unity-alone.html">Non di sola Unity…</a><div class="pmeta"><span>4 novembre 2023</span><span>15 min</span></div></li>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizzazioni in C++ (parte 2)</a><div class="pmeta"><span>18 marzo 2026</span><span>26 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="../../site.js" defer></script>
+</body></html>

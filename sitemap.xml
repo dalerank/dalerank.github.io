@@ -11,6 +11,7 @@
   <url><loc>https://dalerank.github.io/articles/486-enough-for-everyone.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/ai-books-for-gamedev.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/all-programmers-are-seniors.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/all-usings-look-alike.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/anatomy-of-rakes.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/architecture-tradeoffs.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/array-of-arrays.html</loc></url>
@@ -74,10 +75,13 @@
   <url><loc>https://dalerank.github.io/articles/gamedev-programmer.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/gate-problem.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/good-bad-colored-fast.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/gui-without-gpu.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/heap-less.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/heavy-header.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/hotpath-cold-cache-warm.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/how-caesar-draws-city.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/imgui-loader.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/industrial-senior-breeding.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/joy-of-programming.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/juggling-stl-algorithms.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/just-write-code.html</loc></url>
@@ -97,6 +101,7 @@
   <url><loc>https://dalerank.github.io/articles/pharaoh-engine-tricks.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/pharaoh-house-evolution.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/pharaoh-map-rendering.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/pharaoh-new-home.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/play-good-not-bad.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/pragmatic-concept-hierarchies.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/pragmatic-concepts-history.html</loc></url>
@@ -108,6 +113,7 @@
   <url><loc>https://dalerank.github.io/articles/pragmatic-names.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/pragmatic-overloads.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/private-but-want-public.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/probability-in-games.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/production-has-fallen.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/random-people-in-it.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/ready-player-one.html</loc></url>
@@ -132,6 +138,7 @@
   <url><loc>https://dalerank.github.io/articles/things-game-programmer-should-know.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/three-in-a-boat.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/twenty-cores-not-enough.html</loc></url>
+  <url><loc>https://dalerank.github.io/articles/type-name-compile-time.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/unity-cow-strings.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/university-doesnt-train-programmers.html</loc></url>
   <url><loc>https://dalerank.github.io/articles/unpacking-containers.html</loc></url>
@@ -170,6 +177,7 @@
   <url><loc>https://dalerank.github.io/en/articles/486-enough-for-everyone.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/ai-books-for-gamedev.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/all-programmers-are-seniors.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/all-usings-look-alike.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/anatomy-of-rakes.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/architecture-tradeoffs.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/array-of-arrays.html</loc></url>
@@ -233,10 +241,13 @@
   <url><loc>https://dalerank.github.io/en/articles/gamedev-programmer.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/gate-problem.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/good-bad-colored-fast.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/gui-without-gpu.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/heap-less.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/heavy-header.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/hotpath-cold-cache-warm.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/how-caesar-draws-city.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/imgui-loader.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/industrial-senior-breeding.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/joy-of-programming.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/juggling-stl-algorithms.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/just-write-code.html</loc></url>
@@ -256,6 +267,7 @@
   <url><loc>https://dalerank.github.io/en/articles/pharaoh-engine-tricks.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/pharaoh-house-evolution.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/pharaoh-map-rendering.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/pharaoh-new-home.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/play-good-not-bad.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/pragmatic-concept-hierarchies.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/pragmatic-concepts-history.html</loc></url>
@@ -267,6 +279,7 @@
   <url><loc>https://dalerank.github.io/en/articles/pragmatic-names.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/pragmatic-overloads.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/private-but-want-public.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/probability-in-games.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/production-has-fallen.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/random-people-in-it.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/ready-player-one.html</loc></url>
@@ -291,6 +304,7 @@
   <url><loc>https://dalerank.github.io/en/articles/things-game-programmer-should-know.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/three-in-a-boat.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/twenty-cores-not-enough.html</loc></url>
+  <url><loc>https://dalerank.github.io/en/articles/type-name-compile-time.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/unity-cow-strings.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/university-doesnt-train-programmers.html</loc></url>
   <url><loc>https://dalerank.github.io/en/articles/unpacking-containers.html</loc></url>
@@ -317,6 +331,7 @@
   <url><loc>https://dalerank.github.io/en/topics/tools.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/10x-programmers.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/all-usings-look-alike.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/anatomy-of-rakes.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/architecture-tradeoffs.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/array-of-arrays.html</loc></url>
@@ -346,7 +361,10 @@
   <url><loc>https://dalerank.github.io/it/articles/game-gui-rewritten-2.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/game-gui-rewritten.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/gate-problem.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/gui-without-gpu.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/hotpath-cold-cache-warm.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/imgui-loader.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/industrial-senior-breeding.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/joy-of-programming.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/lag-compensation.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/lemons-and-remake-economics.html</loc></url>
@@ -355,8 +373,10 @@
   <url><loc>https://dalerank.github.io/it/articles/more-instances-milord.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/pharaoh-16mb.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/pharaoh-house-evolution.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/pharaoh-new-home.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/play-good-not-bad.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/pragmatic-generalizations-2.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/probability-in-games.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/production-has-fallen.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/random-people-in-it.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/red-fps-hunt.html</loc></url>
@@ -366,6 +386,7 @@
   <url><loc>https://dalerank.github.io/it/articles/simple-name-lookup.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/soviet-gta.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/three-in-a-boat.html</loc></url>
+  <url><loc>https://dalerank.github.io/it/articles/type-name-compile-time.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/victims-of-clean-code.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/what-consoles-gave-developers.html</loc></url>
   <url><loc>https://dalerank.github.io/it/articles/where-complexity-comes-from.html</loc></url>

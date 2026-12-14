@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Di notte tutti i gatti sono grigi, e tutti gli using si somigliano — dalerank</title>
+<meta name="description" content="Perché il compilatore accetta in silenzio due dichiarazioni using identiche in un namespace mentre il vecchio standard considerava la stessa cosa un errore nel blocco di una funzione, la storia della CWG Issue 36 e della correzione in C++03, perché using dentro una classe non importa nomi esterni e come una direttiva using e una dichiarazione using in due righe vicine della stessa funzione finiscono per indicare due variabili diverse di nome x." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/all-usings-look-alike.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/all-usings-look-alike.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/all-usings-look-alike.html" />
+<meta property="og:title" content="Di notte tutti i gatti sono grigi, e tutti gli using si somigliano — dalerank" />
+<meta property="og:description" content="Perché il compilatore accetta in silenzio due dichiarazioni using identiche in un namespace mentre il vecchio standard considerava la stessa cosa un errore nel blocco di una funzione, la storia della CWG Issue 36 e della correzione in C++03, perché using dentro una classe non importa nomi esterni e come una direttiva using e una dichiarazione using in due righe vicine della stessa funzione finiscono per indicare due variabili diverse di nome x." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/all-usings-look-alike/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/all-usings-look-alike.html">RU</a><i>/</i><a href="../../en/articles/all-usings-look-alike.html">EN</a><i>/</i><a class="on" href="all-usings-look-alike.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Di notte tutti i gatti sono grigi, e tutti gli using si somigliano</h1><div class="ameta"><span>26 marzo 2026</span><span>4 min</span></div></div>
+  <article class="prose">
+    <img src="../../assets/articles/all-usings-look-alike/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Le regole del name lookup sono ancora considerate una delle parti più difficili del C++, e gli errori legati alla ricerca dei nomi di solito saltano fuori solo a runtime. Il codice compila e funziona pure per un po', ma alla luce della luna si comporta non proprio come si aspetta il programmatore. Dietro semplici identificatori si nasconde un sistema a più livelli di ambiti di visibilità, categorie di nomi e regole speciali, e moltissimo del nostro standard attuale arriva dritto dagli anni Ottanta, spesso senza alcuna modifica. Vediamo come il compilatore vede i nomi in C++, quali ambiti di visibilità esistono e perché si comportano in modo diverso.</p>
+    <p>In C++ ci sono diversi tipi di ambiti di visibilità, e su due piedi probabilmente nominerai il namespace globale, l'ambito dei parametri di template, l'ambito di classe e l'ambito dei parametri di funzione, ma esistono anche l'ambito di blocco e l'ambito delle enumerazioni. Tra questi ambiti c'è un'asimmetria storica che spesso sorprende: due dichiarazioni using che introducono lo stesso nome nello stesso ambito dentro un namespace il compilatore se le mangia senza fiatare, ma se provi a fare la stessa cosa in altri ambiti ottieni un errore di ridichiarazione. In una serie di articoli sulla "programmazione non noiosa" analizzo i casi scivolosi e come siamo arrivati a questo punto. È la continuazione del tema iniziato in <a href="../../en/articles/pragmatic-names.html">"I nomi contano per il compilatore"</a>, quindi perché il quadro sia completo conviene dargli almeno una scorsa.</p>
+    <hr />
+    <p>Per prima cosa guardiamo un namespace, dove una dichiarazione using ripetuta dello stesso nome è considerata innocua:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+namespace demo {
+    using lib::value;
+    using lib::value; // assolutamente corretto
+
+    void f() {
+        value = 10;   // senza ambiguità lib::value
+    }
+}</code></pre>
+    <p>Qui entrambi gli using lib::value; introducono lo stesso nome nello stesso ambito del namespace demo. Il compilatore tratta la seconda dichiarazione come una ripetizione innocua della prima, non viene creata nessuna nuova entità e non nasce nessun conflitto. Nell'ambito di blocco invece, almeno sulla carta, storicamente era diverso:</p>
+<pre style="margin:1.4rem 0"><code>namespace lib {
+    int value = 42;
+}
+
+void f() {
+    using lib::value;
+    using lib::value; // errore di compilazione: ridichiarazione (prima del '99)
+
+    value = 10;
+}</code></pre>
+    <p>Il bello è che questo è proprio il caso in cui la pratica ha superato la formulazione ufficiale: GCC e quelli di Microsoft di solito lo accettavano, anche se nelle vecchie edizioni dello standard l'esempio era descritto in modo più severo. Poi il comitato ha riconosciuto la discrepanza e la regola è stata allineata a come il codice viveva già nei compilatori reali. La CWG Issue 36 (<a href="https://cplusplus.github.io/CWG/issues/36.html" target="_blank" rel="noopener">https://cplusplus.github.io/CWG/issues/36.html</a>) rimanda al C++98 §7.3.3/9, dove c'era questo esempio:</p>
+<pre style="margin:1.4rem 0"><code>namespace A { int i; }
+
+namespace A1 {
+    using A::i;
+    using A::i;  // OK: double declaration
+}
+
+void f() {
+    using A::i;
+    using A::i;  // error: double declaration
+}</code></pre>
+    <p>E il paragone fatto lì era del tutto sensato: se ridichiarare una funzione è consentito, perché mai un using ripetuto in una situazione analoga dovrebbe rompersi all'improvviso.</p>
+<pre style="margin:1.4rem 0"><code>void f() {
+    void g();
+    void g();  // well-formed
+               // ridichiarare una funzione è consentito
+}</code></pre>
+    <p>Nello stesso periodo fu pubblicata una Proposed Resolution (04/99) che di fatto permetteva di ignorare questa regola, cioè il comitato ammise che era stato un errore nello standard, e in C++03 §7.3.3/9 il testo fu corretto e una dichiarazione using ripetuta dello stesso nome nello stesso ambito diventò lecita. Andiamo avanti, una storia a parte, e stavolta senza interpretazioni controverse, è l'ambito di classe:</p>
+<pre style="margin:1.4rem 0"><code>struct S {
+    using lib::value; // error: using-declaration for
+                      // non-member at class scope
+};</code></pre>
+    <p>Qui l'errore non sta nel fatto che value sia una variabile, ma nel fatto che dentro una classe using non è un import universale di nomi esterni, funziona per i nomi delle classi base, e lib una classe base non è. E l'esempio più eloquente di mescolanza di due meccanismi diversi:</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // direttiva using
+
+    void f() {
+        using C::x;      // dichiarazione using
+
+        A::x = 1;
+        x = 2;
+    }
+}</code></pre>
+    <p>Vediamo cosa succede qui: la direttiva using namespace B; non dichiara nessun nome direttamente dentro A, ma dice soltanto al compilatore: «se, cercando un nome dentro A, avrai bisogno di guardare fuori, considera disponibili i nomi di B». È un punto importante, perché la direttiva <em>non introduce</em> x nell'ambito corrente, ma si limita ad allargare le regole di ricerca.</p>
+    <p>Tutt'altra cosa è using C::x; dentro la funzione f, e questa costruzione conta già come una dichiarazione che introduce direttamente il nome <strong><em>x</em></strong> nell'ambito di blocco della funzione f. Da quel momento x dentro f sarà un nome locale e un sinonimo di C::x.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1;</code></pre>
+    <p>Qui si usa un nome qualificato, quindi il compilatore cerca x proprio dentro il namespace A. In A stesso la variabile x non c'è, ma per via della direttiva using namespace B il nome B::x diventa visibile come membro di A per la ricerca qualificata, quindi questa riga si riferisce senza ambiguità a B::x. E ora la riga successiva:</p>
+<pre style="margin:1.4rem 0"><code>x = 2;</code></pre>
+    <p>Questo invece è un nome non qualificato, e secondo le regole del name lookup il compilatore cerca prima nell'ambito più interno, cioè nel blocco della funzione f. E lì trova using C::x;, cioè il nome locale <strong><em>x</em></strong> legato a C::x, la ricerca finisce lì e B::x non viene nemmeno preso in considerazione, così si ottiene un risultato piuttosto inaspettato ma del tutto conforme allo standard, in cui nella stessa funzione, in due righe vicine, lavoriamo con due variabili diverse che intuitivamente hanno lo stesso nome.</p>
+<pre style="margin:1.4rem 0"><code>A::x = 1; // si riferisce a B::x
+x = 2;    // si riferisce a C::x</code></pre>
+    <p>Ed è proprio questo il momento in cui il name lookup morde anche gli sviluppatori esperti. Ora immagina l'uso di <strong><em><u>using </u></em></strong>in un listato lungo, con funzioni da un paio di schermate. Sicuro di tenere a mente tutti quei namespace e di accorgerti di una cosa del genere in una review veloce? Ecco, a volte anch'io qui vado in confusione, ed è per questo che gli using in una review sono un'altra bandierina rossa che la persona sta facendo qualcosa che non va.</p>
+<pre style="margin:1.4rem 0"><code>namespace B {
+    int x = 10;
+}
+
+namespace C {
+    int x = 20;
+}
+
+namespace A {
+    using namespace B;  // direttiva using
+
+    void f() {
+        using C::x;     // dichiarazione using
+
+        A::x = 1;
+        x = 2;
+    }
+}
+
+int main() {
+    A::f();
+    printf("A::x: %d\n", A::x);
+    printf("B::x: %d\n", B::x);
+    printf("C::x: %d\n", C::x);
+    return 0;
+}
+
+Program stdout
+A::x: 1
+B::x: 1
+C::x: 2</code></pre>
+    <p>Di come anche il compilatore stesso possa confondersi con i nomi, e di compilatori ne abbiamo almeno tre, quindi anche i comportamenti saranno tre, parleremo <a href="compilers-confused-names.html">nel prossimo articolo</a>.</p>
+    <p>P.S. Ogni tanto tormento la gente ai colloqui con questa sofistica e con l'esempio qui sopra, giusto per capire se il candidato si è mai scontrato con queste cose in produzione, e purtroppo quasi l'80% fatica a rispondere a questa domanda apparentemente semplice.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizzazioni in C++ (parte 2)</a><div class="pmeta"><span>18 marzo 2026</span><span>26 min</span></div></li>
+      <li class="lane-cpp"><a href="compilers-confused-names.html">Anche i compilatori si confondono con i nomi</a><div class="pmeta"><span>14 aprile 2026</span><span>10 min</span></div></li>
+      <li class="lane-cpp"><a href="simple-name-lookup.html">Il name lookup semplice in C++</a><div class="pmeta"><span>22 aprile 2026</span><span>11 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/x86asm.min.js"></script><script>hljs.highlightAll();</script>
+<script src="../../site.js" defer></script>
+</body></html>

@@ -33,7 +33,7 @@
   <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Простой поиск имён в C++</h1><div class="ameta"><span>22 апреля 2026</span><span>11 мин</span></div></div>
   <article class="prose">
     <img src="../assets/articles/simple-name-lookup/01.jpg" alt="" class="post-image" loading="lazy" />
-    <p>Это продолжение темы, начатой в статье <a href="pragmatic-names.html">Важны ли компилятору имена</a>, продолженной в <a href="https://habr.com/ru/articles/1015492/" target="_blank" rel="noopener">Ночью все кошки серы, а using'и одинаковы</a> и далее в <a href="compilers-confused-names.html">Компиляторы тоже путаются в именах</a>. Если не читали, то лучше будет пробежаться по диагонали. Теперь вот мы подобрались к такой интересной теме, как квалифицированный и неквалифицированный поиск.</p>
+    <p>Это продолжение темы, начатой в статье <a href="pragmatic-names.html">Важны ли компилятору имена</a>, продолженной в <a href="all-usings-look-alike.html">Ночью все кошки серы, а using'и одинаковы</a> и далее в <a href="compilers-confused-names.html">Компиляторы тоже путаются в именах</a>. Если не читали, то лучше будет пробежаться по диагонали. Теперь вот мы подобрались к такой интересной теме, как квалифицированный и неквалифицированный поиск.</p>
     <p>Что такое простой поиск имени <code>n</code> в области <code>S</code>? Это механизм компилятора, который находит все объявления <code>n</code>, находящиеся непосредственно в этой области. Просто? С виду да, но даже этот простой механизм часто работает не так, как ожидает разработчик.</p>
     <p>Например, у нас есть пространство имён <code>N</code> и локальная переменная <code>N</code>. Они могут сосуществовать вместе? Могут, потому что находятся в разных областях видимости. А пространство имён и глобальная переменная с тем же именем могут? Как же мы докатились до жизни такой, давайте разбираться.</p>
     <p>Правильный термин из стандарта будет <em>unqualified name lookup</em> или неквалифицированный поиск имён, но часто используется также и «простой поиск». Прежде чем читать дальше, попробуйте сказать, что будет выведено этим простым кодом (<a href="https://godbolt.org/z/3sjjY5zbd" target="_blank" rel="noopener">godbolt</a>).</p>
@@ -382,7 +382,7 @@ int main() {
       <h2>Ещё по теме</h2>
       <ul>
       <li class="lane-cpp"><a href="compilers-confused-names.html">Компиляторы тоже путаются в именах</a><div class="pmeta"><span>14 апреля 2026</span><span>10 мин</span></div></li>
-      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Обобщения в C++ (часть 2)</a><div class="pmeta"><span>18 марта 2026</span><span>26 мин</span></div></li>
+      <li class="lane-cpp"><a href="all-usings-look-alike.html">Ночью все кошки серы, а using'и одинаковы</a><div class="pmeta"><span>26 марта 2026</span><span>4 мин</span></div></li>
       <li class="lane-cpp"><a href="disobedient-using.html">Непослушный using</a><div class="pmeta"><span>20 мая 2026</span><span>12 мин</span></div></li>
       </ul>
     </nav>

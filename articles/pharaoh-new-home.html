@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Новый дом для Фараона (Pharaoh) — dalerank</title>
+<meta name="description" content="История разработки Pharaoh (1999), как после Caesar III команда Impressions Games сменила Рим на Египет, почему из студии ушёл Саймон Бредбури и вместо него пришлось нанимать пятерых, цепочка от тростника до школы, ходоки с поручениями вместо бесцельных прогулок, back texturing, страусы Криса и пирамиды на пол-экрана, у кого теперь права на игры и как заброшенный проект Ozymandias, будущий Akhenaten, стал для Фараона новым домом." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/pharaoh-new-home.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/pharaoh-new-home.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/pharaoh-new-home.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://dalerank.github.io/articles/pharaoh-new-home.html" />
+<meta property="og:title" content="Новый дом для Фараона (Pharaoh) — dalerank" />
+<meta property="og:description" content="История разработки Pharaoh (1999), как после Caesar III команда Impressions Games сменила Рим на Египет, почему из студии ушёл Саймон Бредбури и вместо него пришлось нанимать пятерых, цепочка от тростника до школы, ходоки с поручениями вместо бесцельных прогулок, back texturing, страусы Криса и пирамиды на пол-экрана, у кого теперь права на игры и как заброшенный проект Ozymandias, будущий Akhenaten, стал для Фараона новым домом." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/pharaoh-new-home/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Статьи</a><a href="../index.html#books">Книги</a><a href="../index.html#topics">Темы</a><a href="../about.html">Обо мне</a></nav>
+  <div class="actions"><span class="lang"><a class="on" href="pharaoh-new-home.html">RU</a><i>/</i><a href="../en/articles/pharaoh-new-home.html">EN</a><i>/</i><a href="../it/articles/pharaoh-new-home.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Поддержать</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-rev" href="../topics/reverse-engineering.html">Реверс-инжиниринг</a><h1>Новый дом для Фараона (Pharaoh)</h1><div class="ameta"><span>20 июля 2023</span><span>7 мин</span></div></div>
+  <article class="prose">
+    <img src="../assets/articles/pharaoh-new-home/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Я давний поклонник сити‑билдеров компании Impressions Games © и <a href="https://www.mobygames.com/person/16533/simon-bradbury" target="_blank" rel="noopener">Саймона Бредбури</a>, если кто не знает — его гений дал жизнь таким играм как <a href="https://www.mobygames.com/game/1567/caesar-iii" target="_blank" rel="noopener">Caesar 1/2/3</a>, <a href="https://www.mobygames.com/game/11011/space-colony" target="_blank" rel="noopener">Space Colony</a> и всей серии <a href="https://www.mobygames.com/game/5212/firefly-studios-stronghold" target="_blank" rel="noopener">Stronghold</a>, который по сей день трудится в студии Firefly Studios. Цезарь стал хитовым проектом и был продан более чем 400к копий на дисках за два года с 1998 по 2000. Но лучшей игрой серии считается Pharaoh + Cleopatra.</p>
+    <hr />
+    <p>Разработка Фараона началась осенью 1997 года, примерно за год до релиза Цезаря но даже после двух лет активных изменений не было реализовано и половины задуманных механик, часть из них потом довезли в дополнении Клеопатра, а часть, например динамическая торговля с городами, раздельный рынок труда, погода и динамическое изменение карты вообще были реализованы только в следующих играх серии. Да сам сеттинг не был полностью определен, и часть анимаций были драфтовые, другая часть перекочевала из Цезаря, немного перерисованная.</p>
+    <img src="../assets/articles/pharaoh-new-home/02.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">разворот обложки американской версии</p>
+    <p>После релиза Цезаря, основатель компании Дэвид Лестер (David Lester) покинул команду, и управление взял лид дизайнер Крис Беатрис (Chris Beatrice). Как один из ветеранов компании, он помог создать множество систем, которые позволили ей функционировать и развиваться. «Помните, я художник», говорил Крис своим коллегам, «я никогда не был геймдизайнером или генеральным директором». В то время (1998) римский ситибилдер Caesar 3 был на пике популярности, но после третьей части, вместо того чтобы снова обратиться к теме Древнего Рима c углублением механик и начинавшегося тренда на 3D, Крис и его команда решают сменить сеттинг на что‑то более амбициозное. До предполагаемого релиза оставался еще год но из‑за разногласий и по причине недовольства Саймона менеджментом и сильного давления по срокам выпуска, он уходит из студии и основывает свою (Firefly Studios), где продолжает создавать игры по сей день.</p>
+    <img src="../assets/articles/pharaoh-new-home/03.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">начало второй миссии на экране 1024x768 (скриншот из запасов, эта версия глючит на широких мониторах)</p>
+    <blockquote><p>По воспоминаниям Саймона:</p><p>S.B. -"Chris was always pushing the damn team, trying to come up with some bloody new stuff, and the idea of just sticking with a successful game was like nons heresy - no one did it that way, and it didn't dirty well help the work either."</p><p>"<em>Крис постоянно давил на команду и пытался изобрести что-то новое, и идея, что если у вас есть успешная игра, вы просто строите на ее основе, была как бы ересью - так не поступали, и это не сильно помогало работе</em>".</p></blockquote>
+    <p>Но вернемся к фараонам, точнее к одному Фараону.</p>
+    <p>У студии все еще оставался движок Caesar3, который позволял игрокам не только проектировать свои города, но и вынуждал их справляться со все более сложным набором требований для поддержания процветания, счастья и роста. Хотя одна из альтернативных концепций градостроительных игр, «Caesar in space», была быстро отвергнута, идея создания игры, действие которой разворачивается в Древнем Египте/Греции/Индии, вызвала огромный интерес со стороны европейской маркетинговой команды. До 1999 года, над движком Caesar/Pharaoh работали всего три человека Simon Bradbury(Render/Code), Gabe Farris(GD/Code), Mike Jigenrich(Code), над кодом Pharaoh за год до релиза уже работала команда из примерно 10 человек. Уход Саймона очень негативно сказался на прогрессе игры, часть механик пришлось отложить на аддон, фактически он делал большую часть всей програмерской работы с движком и был основным источником знаний по нему и механикам. Из‑за плохого расставания имя Саймона в кредитсах игры не указали, наверное просто забыли.</p>
+    <blockquote><p>S.B. - "Blimey, they 'ad to bring in five more folks just to do me bleedin' job. Never thought I was worth all this bother."</p><p>'<em>Черт, им пришлось нанять еще пятерых человек чтобы выполнять мою работу. Никогда не думал, что я стою этого всего.</em>'</p></blockquote>
+    <img src="../assets/articles/pharaoh-new-home/04.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">Это  вы еще нападение саранчи не видели из аддона (скриншот с сайта GameBomb)</p>
+    <p>Как пример того, насколько сложная социальная система была реализована в игре, Крис вспоминает цепочку событий, связанных с образовательной системой:</p>
+    <blockquote><p>С.B — «<em>Человек идет и собирает тростник, затем тростник превращается в папирус. Учитель идет и забирает папирус, затем школа нанимает учителя, который занимается обучением, дома должны быть определенного достатка, чтобы дети могли отправиться в школу».</em></p></blockquote>
+    <img src="../assets/articles/pharaoh-new-home/05.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">склады еще надо было постараться заполнить</p>
+    <p>В отличие от предыдущих игр, в Фараоне персонажи игры перемещаются между местами назначения, а не бродят бесцельно. Когда население достигает тысяч, все становится чрезвычайно сложным, поэтому чтобы уложиться в заданый фпс было снижено количество активных объектов в кадре с 5000 в Цезаре, до 2000 в Фараоне. По воспоминаниям Саймона даже в Цезаре были большие проблемы с реализацией основной логики в скромных ресурсах процессора и памяти — игра должна была запускатьcя в 32мб RAM:</p>
+    <blockquote><p>S.B. — «<em>Одна из больших проблем градостроительных игр заключается в том, что так много персонажей перемещается, что нельзя тратить много циклов или памяти на каждого отдельного персонажа, но карта постоянно меняется. Поля наводнений — не единственное, что меняется. Игрок может построить новую дорогу, разрушить участок дороги после расчета маршрута движения, или оставить блуждающего персонажа без обратного пути. Поэтому мы применяли упрощенную симуляцию для объектов на одном тайле. Основное действие выполнял только один нпс, а остальным раздавались копии поручений»</em>.</p></blockquote>
+    <p>За графику игры отвечала Haidi Маnn, которая работала над Caesar 2/3. В качестве ведущего художника проекта она отвечала за создание общего визуального стиля игры. Несмотря на то, что игра происходит на двухмерной сетке, «Фараон» обладает яркой трехмерной графикой. Объекты игры сначала были собраны в 3д пакете, затем на них была размещена сетка из тайлов, затем это было вручную перерисовано художниками, и наложено на оригинальные текстуры, что придало всей игре очень качественный и живописный вид, позже Haidi в одном из интервью назовет эту технику «back texturing». Технически Хайди была ведущим художником, но роли в команде были относительно свободными — она работала над анимацией, а Крис например полностью сделал страусов, от кода до текстур.</p>
+    <img src="../assets/articles/pharaoh-new-home/06.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">первыми, кого вы увидите в игре, будут страусы Криса</p>
+    <p>По мнению фанов игры, добавление памятников в Pharaoh превратило игру в лучшую градостроительную игру своего времени. С Caesar и другими градостроительными играми до этого сложно было дать игроку конечную цель, были общие показатели, как «больше населения», «люди счастливы», «заполненность складов» и др, но это все равно не было осязаемой целью. Но когда ваш город работает как надо, и есть ресурсы для огромного, действительно огромного памятника, который занимает пол-экрана (1024×768), который растет на ваших глазах — для игры в 2D тех лет иметь на экране нечто такое огромное, действительно было чем‑то удивительным.</p>
+    <img src="../assets/articles/pharaoh-new-home/07.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">Занимает половину экрана</p>
+    <p>Так и в Древнем Египте, эти эпические сооружения становятся центром всего общества, чтобы построить пирамиду из кирпича, например, игроки должны не только накопить огромное количество материалов и рабочей силы, но и создать гильдии плотников, каменщиков и камнерезов для формирования квалифицированной рабочей силы.</p>
+    <img src="../assets/articles/pharaoh-new-home/08.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">игра сильно хорошеет с патчем для широкоформатных мониторов</p>
+    <p>Древнеегипетская атмосфера игры привносит в нее и другие интересные новые особенности. Регулярное наводнение реки Нил требует от города производить или импортировать достаточно продовольствия, чтобы продержаться во время сезона наводнения. Плохое затопление может привести к плохому орошению и нехватке продовольствия, поэтому удовлетворение бога наводнения Озириса становится важной задачей. Система религии в «Фараоне» почти не улучшилась по сравнению с «Цезарем III», но удовлетворение богов теперь является менее приоритетной задачей, в каждом сценарии стало меньше богов, что делает процесс не таким сложным.</p>
+    <p>Грег Шеппард, продюсер Pharaoh, вспоминал, как команда старалась настроить механизм строительства до последнего момента:</p>
+    <blockquote><p><em>G.S. - "</em>Pharaoh was supposed to be a way bigger game than Caesar III, so we needed an engine that could handle the whole shebang. Building the pyramid block by block was a real technical challenge for the team, and we were still fixing critical bugs in that area just a few last days (like, you know, as per usual) before the game went to oven.<em>".</em></p><p><em>"Pharaoh должна была стать гораздо большей игрой, чем Caesar III, поэтому нам понадобился движок, который мог бы справиться с нагрузкой. Построить пирамиду блок за блоком было серьезным техническим вызовом для команды, и мы исправляли критические ошибки в этой области всего за несколько дней (как обычно) до того, как игра отправилась на золото."</em></p></blockquote>
+    <img src="../assets/articles/pharaoh-new-home/09.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">построить такой стабильный и большой город очень и очень непросто</p>
+    <p>В то время как последующие градостроительные игры компании добавляли только новые игровые элементы, но не меняли основное ядро игры, Pharaoh изменил сам подход к визуальному наполнению и базовым составляющим на основе движка Цезаря. Для меня Pharaoh остается самой душевной и красивой игрой в серии — наверное потому, что в нем немного мистики, много ручного труда и частичка души разработчиков, называйте как хотите. Посмотрите на обложку от Хайди.</p>
+    <img src="../assets/articles/pharaoh-new-home/10.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">Пирамиды вечны</p>
+    <p>Продажи игры — бюджет был меньше $2M, составили свыше 1,7 миллиона копий по цене $45 каждая за пять лет с начала продаж в 1999, что составляет более трети всех продаж серии.</p>
+    <p><strong>Авторские права на игры:</strong></p>
+    <p>Студию несколько раз перекупали после неудачной последней части про Китай, которая разошлась на релизе меньше чем 100к копий (владельцами отметились даже EA 2006–2008 и Microsoft 2008-?). В итоге права на разработки, сеттинги серии, игровые механики и движок перекочевали к Activision, но не на сами игры. Права на игры (Caeasar/Pharaoh) остались у Tilted Mill Entertainment (<a href="https://en.wikipedia.org/wiki/Chris_Beatrice" target="_blank" rel="noopener">Chris Beatrice</a>), но в 2013 студия обанкротилась и закрылась, а сам Крис занялся разработкой мобильных игр. Авторские права на музыку и ассеты Цезаря и Фараона в 2018 году были выкуплены компанией Dotemu у новозеландской Сerebralfix, как последняя стала их владельцем неизвестно. В этом году Dotemu и Triskell Interactive выпустили ремейк игры (<a href="https://en.wikipedia.org/wiki/Pharaoh:_A_New_Era" target="_blank" rel="noopener">Pharaoh: A New Era</a>).</p>
+    <p><strong>Вместо эпилога:</strong></p>
+    <p>Когда‑то очень давно, в далеком 2014 году сбылась мечта детства — я писал игру под впечатлением от Caesar 3, мне хотелось сделать игру мечты, и даже получилось боле‑менее описать этапы разработки (<a href="how-caesar-draws-city.html">Back‑инжиниринг Caesar III</a>). Был полностью написан код движка, рендера, тулов и всего что надо для разработки. A c помощью сообщества и хабра удалось зашипать её в steam, но это уже другая история.</p>
+    <p>По сей день Цезарь остается моей любимой игрой (<a href="https://github.com/keriew/augustus" target="_blank" rel="noopener">вот тут кстати его до конца распилили и пересобрали заново</a>) — нужны только ассеты от оригинала.</p>
+    <p>Года два назад я наткнулся на проект Ozymandias, который ставит целью восстановить движок Фараона, как это было сделано для Цезаря. Это время я помогал проекту в основном советами, иногда кодом, иногда разбираясь со сложной механикой. Но последнее время автор забросил его и я решил продолжить развитие уже сам.</p>
+    <p>Приходите, будем вместе раскапывать древние пирамиды<br /><a href="https://github.com/dalerank/Ozymandias" target="_blank" rel="noopener">Github</a><br /><a href="https://discord.gg/HS4njmBvpb" target="_blank" rel="noopener">Discord</a></p>
+    <img src="../assets/articles/pharaoh-new-home/11.jpg" alt="" class="post-image" loading="lazy" />
+    <p class="cap">только плюсы, только хардкор, все как я люблю</p>
+    <p><strong>Разработчики игры:</strong></p>
+    <p>Chris Beatrice - Lead Designer<br />Douglas Gonya - Game Design<br />Tony Leier - - Lead Tester - AI Designer - Scenario Creator<br />Greg Sheppard - - Producer - Scenario Creator<br />Chris Gurski - Programmer, AI (Lead after jan 1999)<br />Gabe Farris - Programmer, Render<br />Jason Benham - Programmer, Render/Sound<br />Jim Solomon - Programmer, AI, Tool<br />Scott Delekta - Programmer, Tool<br />Simon Bradbury - Lead Programmer, Engine, Render, AI (before jan 1999)<br />Dennis Rose - Artist, Env<br />Heidi Mann - Lead Artist, Env, Anim<br />Kate Saparoff - Artist, Buidings<br />Mike Malone - Lead Animator, Characters</p>
+    <p>Для этой статьи использовались материалы из моей личной переписки с Саймоном и с его разрешения, и немного интересного:</p>
+    <ul>
+      <li><a href="https://gamesnostalgia.com/story/156/legendary-game-designers-david-lester" target="_blank" rel="noopener">Legendary Game Designers: David Lester</a></li>
+      <li><a href="https://www.ign.com/articles/1999/11/13/pharaoh" target="_blank" rel="noopener">Pharaoh</a></li>
+      <li><a href="https://www.youtube.com/watch?v=V676JHSkGFU" target="_blank" rel="noopener">David Lester Interview (1995) (Impressions Games) (Lords of the Realm)</a></li>
+      <li><a href="https://caesar3.heavengames.com/info/lester-questions/" target="_blank" rel="noopener">Questions to David Lester</a></li>
+      <li><a href="https://www.resetera.com/threads/an-interview-with-chris-beatrice-ex-impressions-games-tilted-mill-project-lead-on-lord-of-the-realms-pharaoh-franchises.96636/" target="_blank" rel="noopener">An Interview with Chris Beatrice (Ex-Impressions Games/Tilted Mill, project lead on Lord of the Realms, Pharaoh Franchises)</a></li>
+    </ul>
+
+    <!-- related -->
+    <nav class="related" aria-label="Ещё по теме">
+      <h2>Ещё по теме</h2>
+      <ul>
+      <li class="lane-rev"><a href="pharaoh-map-rendering.html">Как рисуется карта в Фараоне</a><div class="pmeta"><span>17 октября 2023</span><span>10 мин</span></div></li>
+      <li class="lane-rev"><a href="caesar3-part6.html">Реверс-инжиниринг Caesar III: игровой цикл</a><div class="pmeta"><span>20 октября 2014</span><span>20 мин</span></div></li>
+      <li class="lane-rev"><a href="caesar3-city-model.html">Реверс-инжиниринг Caesar III: модель города</a><div class="pmeta"><span>15 сентября 2014</span><span>9 мин</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Все статьи</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — собрано и размещено на GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/feed.xml">RSS</a></span></div></footer>
+<script src="../site.js" defer></script>
+</body></html>

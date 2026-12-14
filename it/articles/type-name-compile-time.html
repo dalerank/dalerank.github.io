@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Harry Potter e il nome del tipo a compile time — dalerank</title>
+<meta name="description" content="Il seguito della storia sui nomi degli enum, stavolta il nome di una struct o di una classe a compile time senza typeid né RTTI, tramite __PRETTY_FUNCTION__, std::array e index_sequence, e perché serviva alle finestre dei consiglieri del motore di Pharaoh." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/type-name-compile-time.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/type-name-compile-time.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/type-name-compile-time.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/type-name-compile-time.html" />
+<meta property="og:title" content="Harry Potter e il nome del tipo a compile time — dalerank" />
+<meta property="og:description" content="Il seguito della storia sui nomi degli enum, stavolta il nome di una struct o di una classe a compile time senza typeid né RTTI, tramite __PRETTY_FUNCTION__, std::array e index_sequence, e perché serviva alle finestre dei consiglieri del motore di Pharaoh." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/type-name-compile-time/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/type-name-compile-time.html">RU</a><i>/</i><a href="../../en/articles/type-name-compile-time.html">EN</a><i>/</i><a class="on" href="type-name-compile-time.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-abn" href="../topics/abnormal-programming.html">Programmazione anormale</a><h1>Harry Potter e il nome del tipo a compile time</h1><div class="ameta"><span>29 agosto 2024</span><span>3 min</span></div></div>
+  <article class="prose">
+    <img src="../../assets/articles/type-name-compile-time/01.jpg" alt="Cerco di capire perché il codice non compila" class="post-image" loading="lazy" />
+    <p class="cap">Cerco di capire perché il codice non compila</p>
+    <p>Un paio di anni fa ho scritto un articolo su come ottenere i <a href="../../en/articles/enum-name-runtime.html">nomi degli elementi di un enum</a> nel mio amato C++ senza usare <strong><em>typeid</em></strong>, macro e magia nera, e anzi addirittura a compile time. Anzi no, un po’ di magia c’era comunque. È stata un’esperienza interessante, ma un vero impiego in produzione non l’ho mai trovato, anche se i colleghi hanno cominciato a usare attivamente questa possibilità per iterare su un enum in cerca dell’elemento giusto tramite la sua rappresentazione testuale. Ovviamente era pensata al contrario, ma come si dice, il dentifricio nel tubetto non lo rimetti, la usano e già questo è una gioia. E poi nel mio motore di gioco casalingo mi è servita una funzionalità simile per ottenere il nome di una struct o di una classe a compile time, certo si poteva fare con typeid, ma nella build di release l’rtti verrà disattivato, quindi questa strada non va bene. Eppure convertire il nome di una struct in stringa lo voglio lo stesso. Cosa c’entra Harry e a cosa serve tutto questo, alla fine dell’articolo.</p>
+    <hr />
+    <p>E siccome nel progetto di casa non ci sono vincoli rigidi contro la libreria standard, i contenitori già pronti come array/string_view hanno semplificato parecchio il codice e in generale la struttura di tutta la soluzione. Ottenere il nome di un tipo in C++ è un bel mal di testa, verrebbe da pensare che quello che il compilatore sa in fase di build si possa tirare fuori facilmente con qualche funzione integrata tipo __builtin_typename, ma come avrete capito non c’è, e non se ne prevede nemmeno negli standard in arrivo. Il modo più vicino per ottenere il nome di un tipo è <code>std::type_info::name</code>, che a compile time non esiste, perché la tabella dei tipi con cui questa struttura lavora non è ancora stata costruita. E comunque <code>type_info</code> non garantisce che il risultato sia leggibile da un essere umano.</p>
+    <p>Se vi interessa come sono arrivato a <strong><em>__PRETTY_FUNCTION__</em></strong>, è descritto nei dettagli <a href="../../en/articles/enum-name-runtime.html">nell’articolo precedente</a>. Non mi ripeterò e partirò dal punto in cui la possibilità di ottenere informazioni leggibili in un punto più o meno qualsiasi del codice c’è già. Se si avvolge il tipo che serve in una funzione template, ci si mette dentro la chiamata segreta e si salva il risultato da qualche parte, il nome del tipo si vede benissimo.</p>
+    <img src="../../assets/articles/type-name-compile-time/02.jpg" alt="Programmatori che giocano con i template" class="post-image" loading="lazy" />
+    <p class="cap">Programmatori che giocano con i template</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+constexpr std::string_view type_name_to_str() {
+    std::string_view function = __PRETTY_FUNCTION__;
+
+    std::string_view prefix = "constexpr std::string_view type_name_to_str() [with T = ";
+    std::string_view suffix = "]";
+
+    auto start = function.find(prefix) + prefix.size();
+    auto end = function.rfind(suffix);
+
+    return function.substr(start, end - start);
+}
+
+int main() {
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;int&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;double&gt;() &lt;&lt; std::endl;
+    std::cout &lt;&lt; "Type name: " &lt;&lt; type_name_to_str&lt;std::string&gt;() &lt;&lt; std::endl;
+}</code></pre>
+    <p>Ci si può giocare qui (<a href="https://godbolt.org/z/1nnad15zh" target="_blank" rel="noopener">godbolt</a>), l’output di clang per ora non ci interessa, l’importante è che anche lui permetta di fare questo trucco. Segare via il prefisso e il suffisso non è un compito difficile, perciò tutto il codice è riportato subito. Ricordo a parte che questa logica funziona sia con le ottimizzazioni che senza, ed è importante perché il compilatore avrebbe potuto benissimo buttare via informazioni inutili come quelle che <strong><em>__PRETTY_FUNCTION__</em></strong> restituisce in release, sostituendo il nome del tipo con la prima sequenza di caratteri capitata.</p>
+    <pre style="margin:1.4rem 0"><code>x86-64 gcc (trunk)
+Program returned: 0
+Program stdout
+Type name: int; std::string_view = std::basic_string_view&lt;char&gt;
+Type name: double; std::string_view = std::basic_string_view&lt;char&gt;
+Type name: std::__cxx11::basic_string&lt;char&gt;; std::string_view = std::basic_string_view&lt;char&gt;
+
+
+x86-64 clang (trunk)
+Program returned: 139
+Program stderr
+terminate called after throwing an instance of 'std::out_of_range'
+  what():  basic_string_view::substr: __pos (which is 52) &gt; __size (which is 42)
+Program terminated</code></pre>
+    <p>Purtroppo in C++17 non c’è modo di creare una stringa <code>constexpr</code>, quindi bisognerà passare per std::array&lt;char&gt;, che sa inizializzarsi a compile time. Ma passarci dentro semplicemente una stringa non funziona nemmeno, perché std::array si inizializza elemento per elemento, mentre l’output di <strong><em>__PRETTY_FUNCTION__</em></strong> è di fatto un <code>const char *</code>. In una stringa, anche constexpr, si può accedere ai singoli elementi per indice. Sfruttando questa proprietà, si può spezzare la stringa in singoli caratteri e poi mandare la sequenza ottenuta al costruttore di std::array.</p>
+    <p>Quindi mettiamo tutto insieme, e perché funzioni senza un lenzuolo di codice sfrutteremo la capacità del compilatore di dedurre da solo i tipi degli argomenti template. E gli indici li genereremo con <code>std::make_index_sequence&lt;N&gt;</code>, dove N è la lunghezza della stringa originale. L’array qui fa da contenitore intermedio, in fondo al quale c’è il carattere terminatore, purtroppo non ho trovato un modo più elegante per formare la stringa.</p>
+    <pre style="margin:1.4rem 0"><code>std::index_sequence&lt;Idxs...&gt; - qui staranno gli indici dei caratteri nella stringa
+std::string_view - qui staranno i dati veri e propri di __PRETTY_FUNCTION__ 
+std::array - qui, tramite il costruttore, metteremo i dati della stringa elemento per elemento
+
+template &lt;size_t ... Idxs&gt;
+constexpr auto str_to_array(std::string_view str, std::index_sequence&lt;Idxs...&gt;) {
+  return std::array{ str[Idxs]..., '\0' };
+}</code></pre>
+    <img src="../../assets/articles/type-name-compile-time/03.jpg" alt="A volte compila roba senza senso" class="post-image" loading="lazy" />
+    <p class="cap">A volte compila roba senza senso</p>
+    <p>Tornando al primissimo esempio di codice dell’articolo, lo si può completare un po’ per ottenere la stringa cercata in forma normale. (<a href="https://godbolt.org/z/h8Wq1hrhK" target="_blank" rel="noopener">godbolt</a>).</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+constexpr auto type_name_str()
+{
+  constexpr auto suffix   = "]";
+  constexpr auto prefix   = std::string_view{"with T = "};
+  constexpr auto function = std::string_view{__PRETTY_FUNCTION__};
+
+  constexpr auto start = function.find(prefix) + prefix.size();
+  constexpr auto end = function.rfind(suffix);
+
+  constexpr auto name = function.substr(start, (end - start));
+  return str_to_array(name, std::make_index_sequence&lt;name.size()&gt;{});
+}
+
+int main() {
+    std::cout &lt;&lt; (char*)type_name_str&lt;std::string&gt;().data() &lt;&lt; std::endl;
+}</code></pre>
+    <p>Lo svantaggio evidente di questa soluzione è la sintassi di chiamata scomoda, e per avvicinarla a quella della libreria standard e aiutare il compilatore a mettere in cache i tipi già trovati bisogna aggiungere un po’ di zucchero sintattico e portarla a una forma più familiare (<a href="https://godbolt.org/z/e956Whj9o" target="_blank" rel="noopener">godbolt</a>)</p>
+    <pre style="margin:1.4rem 0"><code>template &lt;typename T&gt;
+struct type_name_holder {
+  static inline constexpr auto value = type_name_str&lt;T&gt;();
+};
+
+template &lt;typename T&gt;
+constexpr std::string_view type_name() {
+  constexpr auto&amp; value = type_name_holder&lt;T&gt;::value;
+  return std::string_view{value.data(), value.size()};
+}
+
+int main() {
+    std::cout &lt;&lt; type_name&lt;std::string&gt;() &lt;&lt; std::endl;
+}</code></pre>
+    <h3>Ma a cosa serve tutto questo?</h3>
+    <img src="../../assets/articles/type-name-compile-time/04.jpg" alt="" class="post-image" loading="lazy" />
+    <p>Nel tempo libero sto ricostruendo il gioco e il motore del vecchio <a href="https://github.com/dalerank/Akhenaten" target="_blank" rel="noopener">city builder Pharaoh</a>, sono finalmente arrivato all’interfaccia dei consiglieri, e qui, caro lettore di Habr, mi è venuta voglia di qualcosa di strano - la registrazione automatica delle classi delle finestre dei consiglieri e il ricaricamento dell’interfaccia, e in generale di qualunque proprietà, al volo a runtime. L’hot reload delle struct C++ dai config va oltre lo scopo di questo articolo, ma per sapere di quale tipo sono cambiate le proprietà bisogna avere il nome di quel tipo da qualche parte nei campi della classe. Si può fare per esempio a mano, più o meno così, e all’inizio era proprio così:</p>
+    <pre style="margin:1.4rem 0"><code>namespace ui {
+struct advisor_ratings_window : public advisor_window {
+    static constexpr inline const char * TYPEN = "advisor_ratings_window";
+    virtual int handle_mouse(const mouse *m) override { return 0; }
+...</code></pre>
+    <p>Sfruttando il codice descritto sopra, si può fare meno lavoro manuale e arrivare a questa forma.</p>
+    <pre style="margin:1.4rem 0"><code>struct advisor_window : public ui::widget {
+    bstring128 section;
+    advisor_window(pcstr s) : section(s) {
+...
+
+template&lt;typename T&gt;
+struct advisor_window_t : public advisor_window {
+    inline advisor_window_t() : advisor_window(type_name&lt;T&gt;().data()) {
+...
+
+struct advisor_ratings_window : public advisor_window_t&lt;advisor_ratings_window&gt; {
+    virtual int handle_mouse(const mouse *m) override
+...</code></pre>
+    <p>Alla fine otteniamo una struct che, con un intervento manuale minimo, conserva il proprio tipo, tramite il quale possiamo associarla nei config del gioco e, per esempio, supportare l’hot reload per nome del tipo.</p>
+    <pre style="margin:1.4rem 0"><code>advisor_ratings_window = {
+  ui : {
+		background 		 : outer_panel({size:[40, 27]}),
+		background_image : image({pack:PACK_UNLOADED, id:2, pos :[60, 38]}),
+...</code></pre>
+    <details class="code"><summary>Testo nascosto</summary><div class="spoiler-body" style="padding:14px 20px">
+      <img src="../../assets/articles/type-name-compile-time/05.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../../assets/articles/type-name-compile-time/06.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../../assets/articles/type-name-compile-time/07.jpg" alt="" class="post-image" loading="lazy" />
+      <img src="../../assets/articles/type-name-compile-time/08.jpg" alt="" class="post-image" loading="lazy" />
+    </div></details>
+    <p>A proposito, se qualcuno si ricorda di Zeus: Master of Olympus game <br />anche per lui di recente <a href="https://github.com/MaurycyLiebner/eZeus" target="_blank" rel="noopener">hanno aperto un port open-source</a>, incrocio le dita perché i ragazzi abbiano la pazienza di continuare a lavorare al progetto dopo 5 anni.</p>
+    <img src="../../assets/articles/type-name-compile-time/09.jpg" alt="" class="post-image" loading="lazy" />
+    <h3>Cosa c’entra Harry?</h3>
+    <p>Finalmente sono arrivato a leggere quest’opera e fin dalle prime pagine non mi abbandona l’impressione che la magia di Hogwarts e la compilazione dei template in C++ stiano da qualche parte sullo stesso strato dell’universo. Come nella magia, se formuli male l’«incantesimo», il risultato può essere completamente diverso da quello che ti aspettavi. Proprio l’altro giorno uno dei partner ci ha fatto entrare un paio di Orchi in cantina, è il terzo giorno che non riusciamo a prenderli, ormai tanto varrebbe fare il reverse engineering di tutta la cantina.</p>
+    <img src="../../assets/articles/type-name-compile-time/10.jpg" alt="Compilato!" class="post-image" loading="lazy" />
+    <p class="cap">Compilato!</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-abn"><a href="../../en/articles/strings-in-engines.html">Le stringhe nei motori di gioco</a><div class="pmeta"><span>5 settembre 2024</span><span>15 min</span></div></li>
+      <li class="lane-abn"><a href="../../en/articles/boss-its-all-gone.html">Capo, è tutto perduto</a><div class="pmeta"><span>7 ottobre 2024</span><span>12 min</span></div></li>
+      <li class="lane-abn"><a href="../../en/articles/unity-cow-strings.html">Come Unity ha rinunciato alle proprie stringhe</a><div class="pmeta"><span>29 ottobre 2024</span><span>7 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="../../site.js" defer></script>
+</body></html>

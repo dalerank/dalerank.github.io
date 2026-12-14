@@ -7,6 +7,14 @@
   <language>it</language>
   <atom:link href="https://dalerank.github.io/it/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Peculiarità dell’allevamento industriale dei senior</title>
+    <link>https://dalerank.github.io/it/articles/industrial-senior-breeding.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/it/articles/industrial-senior-breeding.html</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Mestiere</category>
+    <description>Quarant’anni di outsourcing videoludico visti con gli occhi di un contabile che vende programmatori in porzioni da otto ore, così il genio che sistema il caricamento del livello in due settimane diventa un problema per il business, mentre il collega con tre mesi di riunioni diventa un case study da conferenza. Livelli che cambiano il prezzo senza cambiare lo sviluppatore, competenza ingegneristica unica in 47 esemplari, programmatori stoccati in magazzino in panchina, uffici che traslocano a Moskovsk e Makedonsk, la cultura One Team, perché i mercanti di schiavi non fanno giochi propri e cosa fanno le reti neurali a questo modello di business.</description>
+  </item>
+  <item>
     <title>Quando gli ingegneri giocano agli ingegneri</title>
     <link>https://dalerank.github.io/it/articles/engineers-playing-engineers.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/it/articles/engineers-playing-engineers.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Wed, 20 May 2026 09:00:00 +0000</pubDate>
     <category>C++</category>
     <description>Perché using namespace e l&#x27;ADL rendono imprevedibile la risoluzione dei nomi in C++: l&#x27;argument-dependent lookup e operator&lt;&lt;, il dirottamento di std con un sostituto locale, la verifica della viability delle funzioni, i ranghi delle conversioni implicite e perché le funzioni =delete partecipano alla overload resolution come candidate a pieno titolo.</description>
-  </item>
-  <item>
-    <title>Sui programmatori 10x</title>
-    <link>https://dalerank.github.io/it/articles/10x-programmers.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/it/articles/10x-programmers.html</guid>
-    <pubDate>Tue, 12 May 2026 09:00:00 +0000</pubDate>
-    <category>Mestiere</category>
-    <description>I programmatori 10x esistono o sono un mito delle startup e il sogno di un manager: cinque tipi reali di sviluppatori «veloci» — la persona fusa con il progetto, quello che scrive meno codice, DoItProperlyMan, la competenza di nicchia e il mito del focus — e perché il 10x riguarda sempre il contesto accumulato, non un coefficiente innato.</description>
   </item>
 </channel>
 </rss>

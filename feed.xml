@@ -7,6 +7,14 @@
   <language>ru</language>
   <atom:link href="https://dalerank.github.io/feed.xml" rel="self" type="application/rss+xml" />
   <item>
+    <title>Особенности промышленного разведения синьоров</title>
+    <link>https://dalerank.github.io/articles/industrial-senior-breeding.html</link>
+    <guid isPermaLink="true">https://dalerank.github.io/articles/industrial-senior-breeding.html</guid>
+    <pubDate>Thu, 10 Dec 2026 09:00:00 +0000</pubDate>
+    <category>Ремесло</category>
+    <description>Сорок лет игрового аутсорсинга глазами бухгалтера, который продаёт программистов порциями по восемь часов, так что гений, починивший загрузку уровня за две недели, оказывается проблемой для бизнеса, а коллега с тремя месяцами совещаний становится кейсом для конференции. Грейды, которые меняют цену без изменения самого разработчика, уникальная инженерная экспертиза в количестве 47 штук, складское хранение программистов на бенче, переезды офисов в Московск и Македонск, культура «One Team», почему работорговцы не делают собственных игр и что с этой бизнес-моделью делают нейросети.</description>
+  </item>
+  <item>
     <title>Когда инженеры играют в инженеров</title>
     <link>https://dalerank.github.io/articles/engineers-playing-engineers.html</link>
     <guid isPermaLink="true">https://dalerank.github.io/articles/engineers-playing-engineers.html</guid>
@@ -317,14 +325,6 @@
     <pubDate>Sun, 21 Jun 2026 09:00:00 +0000</pubDate>
     <category>Ненормальное программирование</category>
     <description>Часть 4: дружба, память объектов и современный C++ — non-member non-friend, SOO/SSO, prohibiting heap, execute-around pointer, temporary proxy, nullptr, move constructor, boost mutant, deprecate and delete, function poisoning, rule of zero/three/five, most vexing parse, pass-key и spaceship-оператор.</description>
-  </item>
-  <item>
-    <title>Как игровой GUI пишут заново (Ч.2)</title>
-    <link>https://dalerank.github.io/articles/game-gui-rewritten-2.html</link>
-    <guid isPermaLink="true">https://dalerank.github.io/articles/game-gui-rewritten-2.html</guid>
-    <pubDate>Wed, 17 Jun 2026 09:00:00 +0000</pubDate>
-    <category>Ненормальное программирование</category>
-    <description>Продолжение: архитектура игрового UI по шести независимым осям — расположение относительно мира (diegetic / HUD / meta / spatial / narrative, от Metroid Prime и Dead Space до Spec Ops и Hellblade), функция, хранение в памяти (scene graph, flat list, immediate mode, ECS), поток данных (MVC/MVVM, reactive, unidirectional, data binding), раскладка (constraint, flexbox, anchors, RIMD) и рендер (canvas, layer, SDF, GPU-driven). Часть 2.</description>
   </item>
 </channel>
 </rss>

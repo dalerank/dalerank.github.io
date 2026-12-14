@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quando vuoi una GUI bella ma la GPU non c’è — dalerank</title>
+<meta name="description" content="Come un sistema di controllo della ventilazione per un parcheggio sotterraneo su un SoC cinese senza OpenGL ha costretto nanogui a un renderer software, perché un singolo frame si disegnava in 25 secondi, come hanno aiutato le texture dei widget nella memoria video e da dove viene nanogui-sdl." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/gui-without-gpu.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/gui-without-gpu.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/gui-without-gpu.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/it/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://dalerank.github.io/it/articles/gui-without-gpu.html" />
+<meta property="og:title" content="Quando vuoi una GUI bella ma la GPU non c’è — dalerank" />
+<meta property="og:description" content="Come un sistema di controllo della ventilazione per un parcheggio sotterraneo su un SoC cinese senza OpenGL ha costretto nanogui a un renderer software, perché un singolo frame si disegnava in 25 secondi, come hanno aiutato le texture dei widget nella memoria video e da dove viene nanogui-sdl." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/gui-without-gpu/01.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Articoli</a><a href="../index.html#books">Libri</a><a href="../index.html#topics">Argomenti</a><a href="../../en/about.html">Chi sono</a></nav>
+  <div class="actions"><span class="lang"><a href="../../articles/gui-without-gpu.html">RU</a><i>/</i><a href="../../en/articles/gui-without-gpu.html">EN</a><i>/</i><a class="on" href="gui-without-gpu.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Sostieni</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Quando vuoi una GUI bella ma la GPU non c’è</h1><div class="ameta"><span>8 ottobre 2019</span><span>3 min</span></div></div>
+  <article class="prose">
+    <p>Di solito le utility di lavoro non hanno bisogno di una UI decente, con pulsanti, liste, finestre, supporto del mouse e altre minuzie, la maggior parte dei «desideri» di lavoro si può impacchettare in script da lanciare ogni tanto con il parametro --help, e anzi così è perfino più corretto dal punto di vista della configurazione e della scalabilità. Le cose peggiorano quando i tool cominciano a usarli non solo il team di sviluppo, ma anche persone esterne. E quelle non sempre sono disposte ad addentrarsi nei pensieri armoniosi messi in fila nelle righe di codice. E allora tocca tirare su una UI, che agli sviluppatori di solito viene semplice, squadrata, funzionale e del tutto noiosa. Qualche tempo fa lavoravo a un piccolo sistema di controllo di ventilazione/riscaldamento/telecamere e di tutto quello che «si inventerà quel signore col casco giallo laggiù» per un parcheggio sotterraneo.</p>
+    <img src="../../assets/articles/gui-without-gpu/01.jpg" alt="" class="post-image" loading="lazy" />
+    <p>(Qui c’era un’immagine della UI del sistema, ma lo sviluppatore mi ha chiesto di toglierla. Se non avete voglia di leggere di passeggiate in un campo di rastrelli, i link a GitHub sono alla fine dell’articolo)</p>
+    <p>Il sistema era costruito su un SoC cinese senza marca, per il quale il produttore si era dato la pena di portare la prima versione del framework SDL. I tool interni e gli script erano stati rifiniti al punto da trasformarsi in un mock-up ramificato e «bello» con schede, liste, popup, ombre, gradienti, trasparenze e altre chicche.</p>
+    <p>Per realizzare tutte quelle bellezze avevamo scelto nanogui, semplice e senza pretese, e allo stesso tempo «capace» di tutto ciò che serviva. Sulla carta filava tutto liscio, ma ci eravamo scordati dei<s> burroni</s> di OpenGL. La UI del sistema di controllo, quasi del tutto realizzata, è stata lanciata sull’hardware, e lì schermo nero, tutte le inizializzazioni di OpenGL3 passano senza errori, i buffer si impostano e gli shader compilano, ma niente… schermo nero, da qualunque angolo lo guardi.</p>
+    <p>Prima abbiamo dato la colpa alle mie mani storte, poi alle mani di Antocha, lo sviluppatore responsabile dei driver e dell’hardware, poi abbiamo lanciato l’esempio di test che disegna un triangolo dall’SDK del SoC, e di nuovo schermo nero, la documentazione e gli esempi, come al solito, si leggono per ultimi.</p>
+    <p>Qui qualcosa non torna, abbiamo pensato io e un collega, e siamo andati prima su un forum cinese, e non avendo trovato lì risposte chiare, direttamente dallo sviluppatore, e la risposta è stata sconfortante, un’implementazione di OpenGL non c’è e molto probabilmente non ci sarà, perché la linea esce di produzione.<br />— E il framework SDL allora? — abbiamo chiesto<br />— Disegniamo pixel per pixel nella memoria video. — ci hanno risposto i nostri amici cinesi.</p>
+    <p>Quel giorno ho visto gli occhi tristi di un programmatore che conta quante LoC sta per mandare in /dev/null. Ma buttare una soluzione già pronta faceva davvero male, <s>(su internet si trova di tutto)</s> e salta fuori che in nanogui si può vivere senza OpenGL con un renderer software.</p>
+    <p>Solo che si vive molto lentamente, sul PC grosso un paio di secondi a frame, sul prodigio cinese dell’ingegno già circa 20-25 secondi per disegnare. Allora abbiamo deciso di non renderizzare tutta la UI in una volta, ma solo le parti dei widget che servivano (quelle cambiate), ma anche in questa modalità, con tutti gli hack e le ottimizzazioni, venivano più di 10 secondi a frame, roba non vitale…</p>
+    <p>Dopo aver studiato un po’ gli esempi dell’SDK abbiamo scoperto che copiare texture già pronte nella memoria video è «istantaneo» (rispetto ai 10 secondi, s’intende), e prende circa 1 ms per una texture 512x512 senza trasparenza e 2 ms per una uguale con trasparenza, e se copi diverse texture di questo tipo una dopo l’altra il tempo cresce in modo non lineare e catastrofico, e la colpa si è rivelata del volume limitato del buffer della memoria video, il cui overflow provocava lo svuotamento del buffer e il rendering a schermo di quello che c’era dentro (la bici non è mia, era già parcheggiata lì), cioè per un’interfaccia non del tutto morta possiamo copiare non più di 50-100 texture a frame, e non tutte insieme, ma solo dopo aver aspettato che il driver video si prendesse i dati dal buffer.</p>
+    <p>L’iterazione successiva è stata renderizzare ogni widget in una propria texture in un thread, e mentre la texture veniva creata il widget si disegnava più o meno simile al risultato finale, solo in modo squadrato, perché linee e figure di ogni genere si potevano disegnare subito nella memoria video gratis.</p>
+    <p>Dopo aver quasi sconfitto il prodigio dell’ingegno cinese «senza» GPU, 20 FPS non si possono comunque chiamare un risultato degno, e dopo aver quasi consegnato il progetto, ho chiesto al committente il permesso di portare una parte del lavoro nell’open source. Il primo SDL oggi non va molto di moda, quindi si è deciso di usare il renderer di nanogui in modalità software su SDL2 e pubblicarlo su GitHub. Magari serve a qualcuno :)</p>
+    <p>Arrivato in fondo all’articolo, %lettore% ha tutto il diritto di chiedere perché mettere su questa montagna di codice per degli angoli arrotondati e delle ombre? Primo, perché è bello (c), e secondo, «quel signore col casco giallo laggiù» aveva già pagato lo sviluppo del sistema, e gli angoli arrotondati, purtroppo (o per fortuna), erano finiti nel capitolato, restava solo da dargli un gradiente e aggiungere un po’ di ombre.</p>
+    <p>Ecco com’era l’originale estate del 2017 nella soleggiata Soči.</p>
+    <p><strong>Ecco come appare il render OpenGL</strong></p>
+    <img src="../../assets/articles/gui-without-gpu/02.jpg" alt="" class="post-image" loading="lazy" />
+    <p><strong>Ecco come appare il render software su PC</strong></p>
+    <img src="../../assets/articles/gui-without-gpu/03.jpg" alt="" class="post-image" loading="lazy" />
+    <p><strong>Link</strong>:</p>
+    <p><a href="https://github.com/wjakob/nanogui" target="_blank" rel="noopener">L’originale wjakob/nanogui</a><br /><a href="https://github.com/syoyo/nanovg-nanort" target="_blank" rel="noopener">NanoVG software render</a><br /><a href="https://github.com/dalerank/nanogui-sdl" target="_blank" rel="noopener">NanoGUI + SDL + software render</a></p>
+    <p>P.S. Non fidatevi degli <s>cinesi</s> sviluppatori che vi dicono che nel sistema c’è OpenGL, verificate che ogni componente funzioni davvero, se solo sapessi come :)</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Altro sull’argomento">
+      <h2>Altro sull’argomento</h2>
+      <ul>
+      <li class="lane-cpp"><a href="imgui-loader.html">Giro, rigiro, un loader imgui voglio disegnare…</a><div class="pmeta"><span>12 ottobre 2022</span><span>3 min</span></div></li>
+      <li class="lane-cpp"><a href="../../en/articles/not-unity-alone.html">Non di sola Unity…</a><div class="pmeta"><span>4 novembre 2023</span><span>15 min</span></div></li>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizzazioni in C++ (parte 2)</a><div class="pmeta"><span>18 marzo 2026</span><span>26 min</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Tutti gli articoli</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — creato e ospitato su GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/it/feed.xml">RSS</a></span></div></footer>
+<script src="../../site.js" defer></script>
+</body></html>

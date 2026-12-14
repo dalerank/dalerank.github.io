@@ -33,7 +33,7 @@
   <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Compilers get confused by names too</h1><div class="ameta"><span>Apr 14, 2026</span><span>10 min</span></div></div>
   <article class="prose">
     <img src="../../assets/articles/compilers-confused-names/01.jpg" alt="" class="post-image" loading="lazy" />
-    <p>This is a continuation of the topic started in <a href="pragmatic-names.html">Do names matter to the compiler</a>, and continued in <a href="https://habr.com/ru/articles/1015492/" target="_blank" rel="noopener">At night all cats are grey, and all using's are alike</a> (in Russian), and if you want the full picture of how the compiler turns text into a program, then without understanding name lookup you won't be able to move on.</p>
+    <p>This is a continuation of the topic started in <a href="pragmatic-names.html">Do names matter to the compiler</a>, and continued in <a href="all-usings-look-alike.html">At night all cats are grey, and all using's are alike</a>, and if you want the full picture of how the compiler turns text into a program, then without understanding name lookup you won't be able to move on.</p>
     <p>Names in the source text are just convenient labels for humans: variables, functions, types. But for the compiler a name is the entry point into a rather complex algorithm that has to unambiguously determine <em>what exactly you meant</em>. And here's where it gets interesting: the same written name in different contexts can mean completely different things, and sometimes nothing at all, depending on where and how it's used.</p>
     <p>C++ is especially treacherous here. The language grew over decades, and the name-lookup rules evolved along with it: namespaces, templates, ADL, two-phase lookup were added. All of this not only made the model more complex, it made it non-intuitive in places even for experienced developers — and add to that the fact that different compilers historically implemented these rules differently (each in its own way), and part of those differences still surfaces in code today.</p>
     <p>You shouldn't treat the compiler as a black box, even though name lookup really does sometimes look like magic; but if you break it into separate steps, you see that behind this "magic" stands a quite strict (though historically loaded) system of rules. Let me try to tell you about it.</p>
@@ -221,8 +221,8 @@ int main() {
       <h2>More on this topic</h2>
       <ul>
       <li class="lane-cpp"><a href="simple-name-lookup.html">Simple name lookup in C++</a><div class="pmeta"><span>Apr 22, 2026</span><span>11 min</span></div></li>
+      <li class="lane-cpp"><a href="all-usings-look-alike.html">At night all cats are grey, and all using's are alike</a><div class="pmeta"><span>Mar 26, 2026</span><span>4 min</span></div></li>
       <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Generalizations in C++ (part 2)</a><div class="pmeta"><span>Mar 18, 2026</span><span>26 min</span></div></li>
-      <li class="lane-cpp"><a href="disobedient-using.html">The disobedient using</a><div class="pmeta"><span>May 20, 2026</span><span>12 min</span></div></li>
       </ul>
     </nav>
     <!-- /related -->

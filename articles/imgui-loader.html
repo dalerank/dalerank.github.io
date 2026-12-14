@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Кручу, верчу, imgui loader нарисовать хочу… — dalerank</title>
+<meta name="description" content="Как нарисовать в imgui десяток «вертячек» загрузки без пререндеренных gif и векторных фреймворков, хвост, который гоняется за собственным началом, арки с подложкой и без, точки, которые перескакивают одна на другую, почти инь-янь и угасающие сектора, а напоследок декларативный конструктор Александреску, который на C++14 укладывается в несколько строк и принимает аргументы в любом порядке." />
+<link rel="alternate" hreflang="ru" href="https://dalerank.github.io/articles/imgui-loader.html" />
+<link rel="alternate" hreflang="en" href="https://dalerank.github.io/en/articles/imgui-loader.html" />
+<link rel="alternate" hreflang="it" href="https://dalerank.github.io/it/articles/imgui-loader.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="stylesheet" href="../style.css" />
+<link rel="alternate" type="application/rss+xml" title="dalerank" href="/feed.xml" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="dalerank" />
+<meta property="og:locale" content="ru_RU" />
+<meta property="og:url" content="https://dalerank.github.io/articles/imgui-loader.html" />
+<meta property="og:title" content="Кручу, верчу, imgui loader нарисовать хочу… — dalerank" />
+<meta property="og:description" content="Как нарисовать в imgui десяток «вертячек» загрузки без пререндеренных gif и векторных фреймворков, хвост, который гоняется за собственным началом, арки с подложкой и без, точки, которые перескакивают одна на другую, почти инь-янь и угасающие сектора, а напоследок декларативный конструктор Александреску, который на C++14 укладывается в несколько строк и принимает аргументы в любом порядке." />
+<meta property="og:image" content="https://dalerank.github.io/assets/articles/imgui-loader/01.poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+</head>
+<body>
+<header class="topbar"><div class="wrap nav">
+  <a class="brand" href="../index.html"><span class="seal"><img src="https://avatars.githubusercontent.com/u/918081?v=4" alt="dalerank" /></span><span>dale<b>rank</b></span></a>
+  <nav class="links"><a href="index.html">Статьи</a><a href="../index.html#books">Книги</a><a href="../index.html#topics">Темы</a><a href="../about.html">Обо мне</a></nav>
+  <div class="actions"><span class="lang"><a class="on" href="imgui-loader.html">RU</a><i>/</i><a href="../en/articles/imgui-loader.html">EN</a><i>/</i><a href="../it/articles/imgui-loader.html">IT</a></span><a class="btn" href="https://www.patreon.com/cw/dalerank" target="_blank" rel="noopener">Поддержать</a></div>
+</div></header>
+<main class="wrap article">
+  <div class="article-head"><a class="tag lane-cpp" href="../topics/cpp.html">C++</a><h1>Кручу, верчу, imgui loader нарисовать хочу…</h1><div class="ameta"><span>12 октября 2022</span><span>3 мин</span></div></div>
+  <article class="prose">
+    <p>В одном из сайд-проектов с использованием <strong>imgui</strong> понадобилась "вертячка" (loader, spinner, анимация загрузки). Из коробки этот ui-фреймворк таких виджетов не предоставляет, поэтому решил сделать свой: код простой, математики почти нет. Показал ocornut-y, ему тоже понравилось, теперь базовый виджет на очереди интеграции в <strong>imgui</strong>. Поискал интересные спинеры на разных сайтах для веб-интерфейсов - десятки видов на любой вкус и цвет, есть и 3д, но все в основном или пререндеры в виде (gif) или векторные анимации, которые для отрисовки требует отдельного фреймворка вроде cairo, а алгоритмов или описания как это работает, почти нет. Все спинеры сделаны в стиле "что вижу, то и пою", немного математики синусы/косинусы для координат, и тестировать пока не будет похоже на решение от UI дизайнера. Да-да, я понимаю, что когда<s> космические корабли бороздят просторы большого театра </s>DALL·E 2 рисует "улыбку мадонны", писать что-то на плюсах, да еще и UI...</p>
+    <video class="post-image" src="../assets/articles/imgui-loader/01.mp4" poster="../assets/articles/imgui-loader/01.poster.jpg" style="width:332px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <hr />
+    <video class="post-image" src="../assets/articles/imgui-loader/02.mp4" poster="../assets/articles/imgui-loader/02.poster.jpg" style="width:174px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Началось все с простого спинера, который рисует гоняющийся за началом хвост.  Уже не помню где я его увидел, но "вертячка" занимательная с логикой на "три копейки". _CalcCircleAutoSegmentCount() подбирает оптимальное число сегментов, для текущего радиуса отрисовки, чтобы окружность казалось плавной, a_min/a_max начальный и конечный углы арки, конечный угол подбираем так, чтобы он всегда недотягивал 3 сегмента до начала. Добавляем немного красок, тогда получается эффект как на анимации.</p>
+    <details class="code"><summary>Код</summary><pre><code>const size_t num_segments = _CalcCircleAutoSegmentCount(radius);
+float start = ImAbs(ImSin(ImGui::GetTime() * 1.8f) * (num_segments - 5));
+
+const float a_min = IM_PI * 2.0f * (start) / num_segments;
+const float a_max = IM_PI * 2.0f * (num_segments - 3) / num_segments;
+
+for (size_t i = 0; i &lt; num_segments; i++) {
+    const float a = a_min + (i / num_segments) * (a_max - a_min);
+    PathLineTo(ImVec2(centre.x + ImCos(a + ImGui::GetTime() * speed) * radius,
+               centre.y + ImSin(a + ImGui::GetTime() * speed) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/03.mp4" poster="../assets/articles/imgui-loader/03.poster.jpg" style="width:426px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Если заблокировать начало и конец арки на заданных углах, получаются вполне обычные спинеры, хочешь с подложкой, хочешь без. Чтобы не писать сложный код, рисуется в два прохода, сначала подложку, потом само тело спинера, для начала арки используем текущее время.</p>
+    <details class="code"><summary>Код</summary><pre><code>const size_t num_segments = _CalcCircleAutoSegmentCount(radius);
+float start = ImGui::GetTime() * speed;
+const float bg_angle_offset = IM_PI * 2.f / num_segments;
+for (size_t i = 0; i &lt;= num_segments; i++) {
+    const float a = start + (i * bg_angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}
+PathStroke(bg, false, thickness);
+
+
+const float angle_offset = angle / num_segments;
+for (size_t i = 0; i &lt; num_segments; i++) {
+    const float a = start + (i * angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/04.mp4" poster="../assets/articles/imgui-loader/04.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Если поменять сплошную отрисовку на точки, то без изменения основой части логики, получится уже другой спинер. Поверх можно наложить сплошную линию, тогда прогресс будет более явно отображен.</p>
+    <details class="code"><summary>Код</summary><pre><code>float start = ImGui::GetTime() * speed;
+const float bg_angle_offset = IM_PI * 2.f / dots;
+dots = min(dots, 32);
+
+for (size_t i = 0; i &lt;= dots; i++) {
+    float a = start + (i * bg_angle_offset);
+    a = ImFmod(a, 2 * IM_PI);
+    AddCircleFilled(ImVec2(centre.x + ImCos(-a) * radius, centre.y + ImSin(-a) * radius), thickness / 2, color, 8);
+}
+
+window-&gt;DrawList-&gt;PathClear();
+const float d_ang = (mdots / dots) * 2 * IM_PI;
+const float angle_offset = (d_ang / dots);
+for (size_t i = 0; i &lt; dots; i++) {
+    const float a = start + (i * angle_offset);
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/05.mp4" poster="../assets/articles/imgui-loader/05.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Красивый эффект получается, если арку поверх точек отрисовать не полностью, а точками, размер которых зависит от расстояния до центра арки. Смещаем угол начала арки против движения точек и отрегулируем её скорость, визуально кажется что точки перескакивают с  одной на другую.</p>
+    <details class="code"><summary>Код</summary><pre><code>float def_nextdot = 0;
+float &amp;ref_nextdot = nextdot ? *nextdot : def_nextdot;
+
+auto thcorrect = [&amp;thickness, &amp;ref_nextdot, &amp;mdots, &amp;minth] (int i) {
+    const float nth = minth &lt; 0.f ? thickness / 2.f : minth;
+    return ImMax(nth, ImSin(((i - ref_nextdot) / mdots) * IM_PI) * thickness);
+};
+
+for (size_t i = 0; i &lt;= dots; i++) {
+    float a = start + (i * bg_angle_offset);
+    a = ImFmod(a, 2 * IM_PI);
+    float th = minth &lt; 0 ? thickness / 2.f : minth;
+
+    if (ref_nextdot + mdots &lt; dots) {
+        if (i &gt; ref_nextdot &amp;&amp; i &lt; ref_nextdot + mdots)
+            th = thcorrect(i);
+    } else {
+        if ((i &gt; ref_nextdot &amp;&amp; i &lt; dots) || (i &lt; ((int)(ref_nextdot + mdots)) % dots))
+            th = thcorrect(i);
+    }
+
+    AddCircleFilled(ImVec2(centre.x + ImCos(-a) * radius, centre.y + ImSin(-a) * radius), th, color, 8);
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/06.mp4" poster="../assets/articles/imgui-loader/06.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>На основе этой логики с дискретным отображением точки, можно придумать еще несколько спинеров, например с изменяющейся прозрачностью, размером точки или расстоянием между ними, или вообще рисовать не точку а линию. А чтобы точки более дискретно смещались надо отсекать дробную часть угла сегмента арки.</p>
+    <details class="code"><summary>Код</summary><pre><code>float start = (float)ImGui::GetTime() * speed;
+float astart = ImFmod(start, IM_PI / dots);
+start -= astart;  // дискретизация движения точки
+const float bg_angle_offset = IM_PI / dots;
+dots = ImMin&lt;size_t&gt;(dots, 32);
+
+for (size_t i = 0; i &lt;= dots; i++) {
+  float a = start + (i * bg_angle_offset);
+  ImColor c = color;
+  c.Value.w = ImMax(0.1f, i / (float)dots);
+  AddCircleFilled(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius), thickness, c, 8);
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/07.mp4" poster="../assets/articles/imgui-loader/07.poster.jpg" style="width:418px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Можно разместить точки в ряд и поиграться с синусом времени, завязав его на смещение по оси X\Y, прозрачность или размер точки. Все это будет давать разные эффекты, при практически одинаковой логике. А подменив точки на линии, можно вообще получить другой вид спинера.</p>
+    <video class="post-image" src="../assets/articles/imgui-loader/08.mp4" poster="../assets/articles/imgui-loader/08.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <details class="code"><summary>Код</summary><pre><code>// Y
+float a = start + (IM_PI - i * offset);
+float sina = ImSin(a * heightSpeed);
+float y = centre.y + sina * thickness * heightKoeff;
+if (y &gt; centre.y)
+  y = centre.y;
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), y), thickness, color, 8);
+
+// Fade
+float a = start + (IM_PI - i * offset);
+ImColor c = color;
+c.Value.w = ImMax(0.1f, ImSin(a * heightSpeed));
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), thickness, c, 8);
+
+// Radius
+const float a = start + (IM_PI - i * offset);
+const float th = thickness * ImSin(a * heightSpeed);
+ImColor fade_color = color;
+fade_color.Value.w = 0.1f;
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), thickness, fade_color, 8);
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x  + i * (thickness * nextItemKoeff), centre.y), th, color, 8);
+
+// Moving
+ const float a = start + (i * IM_PI / dots);
+float th = thickness;
+offset =  ImFmod(start + i * (size.x / dots), size.x);
+if (offset &lt; thickness)
+  th = offset;
+if (offset &gt; size.x - thickness)
+  th = size.x - offset;
+
+AddCircleFilled(ImVec2(pos.x + style.FramePadding.x + offset, centre.y), th, color, 8);</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/09.mp4" poster="../assets/articles/imgui-loader/09.poster.jpg" style="width:352px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Если отрисовать подложку неравномерно, постепенно увеличивая ширину линии, то получится почти инь-янь. Можно поиграться с радиусом половинок, реверсивным или прямым движением.</p>
+    <details class="code"><summary>Код</summary><pre><code>сonst float angle_offset = angle / num_segments;
+const float th = thickness / num_segments;
+for (size_t i = 0; i &lt; num_segments; i++) {
+  const float a = startI + (i * angle_offset);
+  const float a1 = startI + ((i + 1) * angle_offset);
+  window-&gt;DrawList-&gt;AddLine(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius),
+                            ImVec2(centre.x + ImCos(a1) * radius, centre.y + ImSin(a1) * radius),
+                            colorI,
+                            th * i);
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/10.mp4" poster="../assets/articles/imgui-loader/10.poster.jpg" style="width:366px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Если пустить тонкие арки вокруг подложки, тоже получим интересный эффект.</p>
+    <details class="code"><summary>Код</summary><pre><code>for (size_t i = 0; i &lt;= num_segments; i++) {
+  const float a = start + (i * bg_angle_offset);
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius1, centre.y + ImSin(a) * radius1));
+}
+PathStroke(bg, false, thickness);
+
+const float angle_offset = angle / num_segments;
+for (size_t arc_num = 0; arc_num &lt; arcs; ++arc_num) {
+    window-&gt;DrawList-&gt;PathClear();
+    float arc_start = 2 * IM_PI / arcs;
+    for (size_t i = 0; i &lt; num_segments; i++) {
+      const float a = arc_start * arc_num + start + (i * angle_offset);
+      PathLineTo(ImVec2(centre.x + ImCos(a) * radius2, centre.y + ImSin(a) * radius2));
+    }
+    PathStroke(color, false, thickness);
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/11.mp4" poster="../assets/articles/imgui-loader/11.poster.jpg" style="width:300px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>А можно рисовать вместо арок точки, минимум изменений логики, но спинер выглядит уже по другому. Последним затесался вариант с тремя арками, которые вращаются с разной скоростью, его код приводить не буду - он очень банальный. Но из этого эффекта, можно сделать другой, когда арки изменяют свою длину, вращаясь в одну или в противоположные стороны. В динамике выглядит лучше, чем в тексте.</p>
+    <video class="post-image" src="../assets/articles/imgui-loader/12.mp4" poster="../assets/articles/imgui-loader/12.poster.jpg" style="width:286px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <details class="code"><summary>Код</summary><pre><code>for (size_t i = 0; i &lt;= 2 * num_segments; i++) { // белая арка растет быстрее красной
+  const float a = start + (i * angle_offset);
+  if (i * angle_offset &gt; 2 * bofsset)
+    break;
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius1, centre.y + ImSin(a) * radius1));
+}
+
+for (size_t i = 0; i &lt; num_segments / 2; i++) { // красная арка растет до половины
+  const float a = start + (i * angle_offset);
+  if (i * angle_offset &gt; bofsset)
+    break;
+  PathLineTo(ImVec2(centre.x + ImCos(a) * radius2, centre.y + ImSin(a) * radius2));
+}</code></pre></details>
+    <video class="post-image" src="../assets/articles/imgui-loader/13.mp4" poster="../assets/articles/imgui-loader/13.poster.jpg" style="width:764px;max-width:100%;margin:28px auto" autoplay loop muted playsinline aria-hidden="true"></video>
+    <p>Напоследок выложил оставшиеся виды, интересен может быть, разве что, первый: синус от времени считаем в диапазоне 0 - 720 градусов, пока угол находится в пределах одной арки меняем её прозрачность, или рисуем непрозрачной. Прошли полный круг, теперь делаем тоже самое, но все арки рисуем непрозрачные, а в том секторе, где сейчас находится синус от времени, плавно увеличиваем прозрачность.</p>
+    <details class="code"><summary>Код</summary><pre><code>for (size_t arc_num = 0; arc_num &lt; arcs; ++arc_num)
+{
+  for (size_t i = 0; i &lt;= num_segments + 1; i++) { // подложк 
+    const float a = arc_angle * arc_num + (i * angle_offset) - IM_PI / 2.f - IM_PI / 4.f;
+    PathLineTo(ImVec2(centre.x + ImCos(a) * radius, centre.y + ImSin(a) * radius));
+  }
+  const float a = arc_angle * arc_num;
+  ImColor c = color;
+  if (start &lt; IM_PI * 2.f) { // первый круг проходим на заполнение
+    c.Value.w = 0.f;
+    if (start &gt; a &amp;&amp; start &lt; (a + arc_angle)) { // заполняем, пока угол в этой секции
+      c.Value.w = 1.f - (start - a) / arc_angle;
+    } else if (start &lt; a) { // угол больше этой секции
+      c.Value.w = 1.f;
+    }
+    c.Value.w = ImMax(0.05f, 1.f - c.Value.w);
+  } else { // второй круг проходим на угасание
+    const float startk = start - IM_PI * 2.f;
+    c.Value.w = 0.f;
+    if (startk &gt; a &amp;&amp; startk &lt; (a + arc_angle)) { // угасаем пока угол в этой секции
+      c.Value.w = 1.f - (startk - a) / arc_angle;
+    } else if (startk &lt; a) {
+      c.Value.w = 1.f; // полностью угасли
+    }
+    c.Value.w = ImMax(0.05f, c.Value.w);
+  }
+  PathStroke(c, false, thickness);
+}</code></pre></details>
+    <h3>Декларативный конструктор Александреску</h3>
+    <p>Еще когда я только учился (ш)кодить, году эдак в 2000-01, наткнулся на статью Александреску про декларативный конструктор в журнале (MSDN magazine вроде, точно не помню). Суть такая - реализуем специальный тип конструктора, который принимает произвольное число параметров определенных типов и обрабатывает их в соответсвии с типом, а не положением в аргументах. Тогда это выглядело дико и непонятно и особого применения этой технике я не увидел, да и реализовано было через черную магию gcc и макросы, а в студии не завелось. Сейчас, на с++14, это делается в несколько строк кода.<br />В итоге получаем вот такого вида выражение:</p>
+    <pre style="margin:1.4rem 0"><code>ImSpinner::Spinner&lt;e_st_angle&gt;("SpinnerAng", 
+                                Radius{16.f}, 
+                                Thickness{2.f}, 
+                                Color{255, 255, 255}, 
+                                BgColor{255, 255, 255, 128}, 
+                                Speed{8 * velocity},
+                                Angle{IM_PI});</code></pre>
+    <p>и если поменять порядок аргументов в функции, то результат не меняется</p>
+    <pre style="margin:1.4rem 0"><code>ImSpinner::Spinner&lt;e_st_angle&gt;("SpinnerAng", 
+                                Angle{IM_PI}, 
+                                Speed{8 * velocity}, 
+                                BgColor{255, 255, 255, 128}, 
+                                Color{255, 255, 255}, 
+                                Thickness{2.f},
+                                Radius{16.f});</code></pre>
+    <p>Как набралось с десяток функций, подумал что declarative ctor вполне жизнеспособен в этом случае. Минусов тоже достаточно, взять хотя бы необходимость использоваться <strong>strong types</strong>, но статья была не об этом.</p>
+    <p>Благодарю, что дочитали.</p>
+    <p><strong>З.Ы.</strong> не претендую на какую-то техническую значимость статьи и кода, иногда "мелкая залипательная фигня" пишется за пару вечеров, выложил на github (<a href="https://github.com/dalerank/imspinner" target="_blank" rel="noopener">https://github.com/dalerank/imspinner</a>) под MIT лицензией.</p>
+
+    <!-- related -->
+    <nav class="related" aria-label="Ещё по теме">
+      <h2>Ещё по теме</h2>
+      <ul>
+      <li class="lane-cpp"><a href="gui-without-gpu.html">Когда хочется красивый GUI, а gpu нет</a><div class="pmeta"><span>8 октября 2019</span><span>3 мин</span></div></li>
+      <li class="lane-cpp"><a href="not-unity-alone.html">Не Unity единым…</a><div class="pmeta"><span>4 ноября 2023</span><span>15 мин</span></div></li>
+      <li class="lane-cpp"><a href="pragmatic-generalizations-2.html">Обобщения в C++ (часть 2)</a><div class="pmeta"><span>18 марта 2026</span><span>26 мин</span></div></li>
+      </ul>
+    </nav>
+    <!-- /related -->
+    <a class="backlink" href="index.html">Все статьи</a>
+
+  </article>
+</main>
+<footer><div class="wrap foot"><span>© 2026 dalerank — собрано и размещено на GitHub Pages</span><span><a href="https://github.com/dalerank">GitHub</a> <a href="https://www.patreon.com/cw/dalerank">Patreon</a> <a href="https://dalerank.github.io/Akhenaten/">Akhenaten</a> <a href="https://t.me/dalerank" target="_blank" rel="noopener">@dalerank</a> <a href="/feed.xml">RSS</a></span></div></footer>
+<script src="../site.js" defer></script>
+</body></html>
